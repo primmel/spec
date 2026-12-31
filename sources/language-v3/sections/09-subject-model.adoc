@@ -1,6 +1,17 @@
 [[subject-model]]
 == The subject model
 
+In the canonical LML profile (MN 115), the subject model is carried by
+`primmel::` profile classes instantiated in canonical LML:
+`primmel::Subject` (`is`/`has`/`does` aspect structures),
+`primmel::Promise`, `primmel::Instrument`, `primmel::Capability`,
+`primmel::Behavior`, `primmel::Instance`, `primmel::ArtifactDefinition`,
+`primmel::ArtifactInstance`, and `primmel::Dimension`; classes and enums that
+type the data remain LML core `class`/`enum`, and attributes remain LML
+`attribute` with `primmel::Datum` / `primmel::AttributeDefinition` companions.
+The legacy syntax of this clause is the compatibility input for the
+migration lens (MN 115 clause 7).
+
 [[five-entity-kinds]]
 === The five entity kinds
 

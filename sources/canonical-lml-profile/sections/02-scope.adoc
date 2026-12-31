@@ -1,0 +1,42 @@
+[[scope]]
+== Scope
+
+This document specifies the canonical LML profile of Primmel. It specifies:
+
+. the profile architecture: the immutable LML core grammar, the reserved
+  namespace `urn:primmel:vocab:` (prefix `primmel`), the `primmel/1.0` profile
+  model, and the boundary between LML data interchange and Primmel executable
+  semantics;
+. the profile manifest: the `primmel::Profile` canonical LML instance with
+  its `name`, `version`, `namespace`, `uri`, `evaluator`, and `constructs`
+  attributes, the capability declarations, and the profile/document version
+  and co-release rules;
+. the normative construct-by-construct mapping from every Primmel construct
+  of MN 114 Annex A to canonical LML: LML-native data-model constructs stay
+  canonical LML, and Primmel-greater constructs become `primmel:` profile
+  classes, instances, attributes, and references;
+. structured profile data for expressions, limits, checks, calculations, and
+  quantities and units, including source text and source spans;
+. the PARG contract: the grammar accepts canonical LML (core plus profile
+  classes), emits canonical LML, admits no arbitrary top-level keyword
+  outside the LML grammar and the declared profile model, and confines the
+  expression sub-grammar to profile expression attributes;
+. the canonical package and file layout, the manifest mapping, canonical
+  form, and the round-trip fixed point;
+. migration and compatibility for legacy `.prl`, `.mmel`, `.primmel`, `.prm`,
+  `.prd`, `.pws`, and `.primmel-allowlist.prl` artifacts, including the
+  legacy reader window and the migration lens;
+. lossless preservation of foreign profiles (`selm:`, `selagraph:`, and
+  others) and the delegate-or-refuse semantics of foreign profile execution;
+. conformance classes and conformance fixtures for the canonical profile.
+
+This document does not specify:
+
+* any change to the LML core grammar (LutaML owns it; RS 3001 and RS 3010
+  govern);
+* the implementation of the expression evaluator, quantity algebra, check
+  evaluator, verdict computation, or twin/SST runtime (Primmel owns them;
+  this document fixes only the structured data they consume);
+* release version numbers of the toolchain, the specification edition
+  number, or the dates of the deprecation window (owner decisions);
+* user interfaces, editors, and rendering pipelines.

@@ -1,6 +1,24 @@
-package {
-  id acme-loadcells
-  title "Acme load cells — the fictional v3 demonstration package"
-  version "2026.1"
-  language v3.4
+// The fictional demonstration package: args-bound limits with a guard,
+// structured expressions, and collection navigation. Every name is
+// invented for teaching. Canonical LML profile manifest (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_loadcells {
+  uri "urn:primmel:package:acme-loadcells:"
+  prefix "acme-loadcells"
+}
+
+instance "acme-loadcells" primmel::Package {
+  title = "Acme load cells — the fictional v3 demonstration package"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
 }

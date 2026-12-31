@@ -1,0 +1,176 @@
+[[conformance-and-foreign]]
+== Conformance and foreign profiles
+
+[[conformance-classes-canonical]]
+=== Conformance classes
+
+This document defines six classes of conformance:
+
+. a *conforming canonical profile document*;
+. a *conforming profile model*;
+. a *conforming PARG parser*;
+. a *conforming serializer*;
+. a *conforming checker*;
+. a *conforming canonical package*.
+
+[[conforming-profile-document]]
+=== Conforming canonical profile document
+
+A document is a conforming canonical profile document if and only if:
+
+. it is a UTF-8 canonical LML document whose lexical and syntactic form
+  conforms to LML 1.0 (RS 3001, RS 3010): the `lml "1.0"` prologue, balanced
+  blocks and well-formed quoted strings, legal value forms;
+. it declares `require "primmel/1.0"` (or another resolvable profile version)
+  and the reserved namespace `primmel` with URI `urn:primmel:vocab:` and
+  prefix `primmel`;
+. every top-level form is an LML core declaration or a profile instance of a
+  class declared by a required profile;
+. every profile instance's attributes are declared by its profile class with
+  the declared type and cardinality (or an explicitly open extension
+  attribute);
+. every expression is a `primmel::Expression` with a closed `dialect`, a
+  verbatim `source`, and (where present) a structured `body` consistent with
+  `source`;
+. it contains no legacy top-level keyword and no legacy-surface declaration;
+. it is canonicalizable and the canonical form is a fixed point.
+
+[[conforming-profile-model]]
+=== Conforming profile model
+
+A profile model is conforming if it is a canonical LML document declaring
+the reserved namespace, the `primmel::Profile` manifest instance with all
+required attributes of <<manifest-attributes>>, every profile class, enum,
+and data type of Annex A, and one `ConstructDescriptor` for every construct
+of clause <<construct-mapping,7>>. The model MUST be loadable by a generic
+LML parser with no Primmel-specific extension, and its manifest instance
+MUST validate against its own class declarations.
+
+[[conforming-parg]]
+=== Conforming PARG parser
+
+A conforming PARG parser:
+
+* implements the LML core grammar (RS 3001, RS 3010) and accepts canonical
+  LML documents;
+* resolves the required profiles (`primmel/1.0` and required foreign
+  profiles) and validates profile instances against the profile models;
+* confines the expression sub-grammar to `primmel::Expression` values;
+* rejects legacy top-level keywords in canonical documents (`PRFL-004`) and
+  accepts them only through the legacy compatibility reader during the
+  migration window;
+* preserves foreign profile nodes losslessly;
+* attaches source spans to parse errors and diagnostics;
+* compiles the grammar to a deterministic artifact.
+
+[[conforming-serializer-canonical]]
+=== Conforming serializer
+
+A conforming serializer emits canonical LML only, preserves profile data
+and expression source byte-for-byte, satisfies _load_ ∘ _dump_ identity and
+_dump_ ∘ _load_ ∘ _dump_ textual fixed point, and never emits a legacy
+keyword or spelling.
+
+[[conforming-checker-canonical]]
+=== Conforming checker
+
+A conforming checker runs the MN 114 checker catalog (Annex B) over the
+canonical model, plus the profile rules of Annex B of this document:
+profile manifest well-formedness, profile/version resolution, profile class
+and attribute declaration, structured-expression consistency, foreign-profile
+preservation, canonical round-trip fixed point, and migration completeness.
+Findings carry rule identifiers and source spans.
+
+[[conforming-package-canonical]]
+=== Conforming canonical package
+
+A package is a conforming canonical package if and only if:
+
+* it is a directory laid out per <<package-layout,10>> with a `package.primmel`
+  manifest that is a canonical LML `primmel::Package` instance;
+* every content file is a conforming canonical profile document;
+* every profile it requires is resolvable;
+* its composition declarations satisfy MN 114 clause 7.6;
+* it passes the checker at the default level with zero error findings;
+* every legacy artifact it carries (during the migration window) is read
+  through the compatibility reader and has a migrated canonical form.
+
+[[foreign-profiles]]
+=== Foreign profiles
+
+A foreign profile is any LML profile or namespace other than `primmel` —
+`selm:` (Selagraph), `selagraph:`, or any other profile. Primmel packages
+may need to carry foreign-profile content (for example, Selagraph document
+profiles, regions, and projections embedded in the same LML document, or
+foreign model classes imported by a package). Primmel is the authority for
+Primmel semantics; Selagraph remains the authority for document, projection,
+and agent features.
+
+[[foreign-preservation]]
+==== Lossless preservation
+
+A conforming Primmel tool MUST preserve foreign-profile declarations and
+instances losslessly through load, dump, format, and round-trip:
+
+* every foreign-profile instance is retained as a typed node with its
+  qualified type, instance name, full attribute tree, source order, and
+  source span;
+* foreign values (including foreign expressions, value types, and extension
+  attributes) that the Primmel parser does not understand are preserved as
+  opaque values with their verbatim source text and span;
+* no foreign instance, attribute, reference, or namespace declaration is
+  dropped, rewritten, renamed, or reordered relative to other foreign nodes
+  of the same profile on canonical emission;
+* foreign namespaces are never redefined or merged into `primmel`;
+* a round trip of a document containing foreign profile data yields a model
+  semantically identical to the original, and the canonical dump of the
+  foreign data is accepted by a processor of that foreign profile.
+
+[[foreign-execution]]
+==== Delegate or refuse
+
+Primmel MUST NOT interpret foreign profile semantics as Primmel semantics.
+For a foreign-profile capability requested during execution:
+
+* if the foreign profile declares an evaluator and that evaluator is
+  available and authorised, the tool delegates execution to it and records
+  the delegation;
+* otherwise the tool MUST refuse execution with the diagnostic `PRFL-009`
+  (foreign-profile-not-executable), naming the foreign profile, the class
+  or capability, and the source span;
+* the refusal MUST NOT prevent parsing, preserving, validating, or
+  round-tripping the document; data interchange stays lossless.
+
+Foreign-profile classes are not Primmel profile classes: the parser resolves
+them against the foreign profile model when available, preserves them
+opaquely otherwise, and reports `PRFL-001` (unknown-profile-class) only when
+the foreign profile is required and its model cannot be resolved.
+
+[[foreign-fixtures]]
+=== Conformance fixtures
+
+The conformance suite carries, at minimum:
+
+* canonical profile fixtures for every construct of clause <<construct-mapping,7>>;
+* a profile manifest fixture (valid, and malformed cases for `PRFL-001` to
+  `PRFL-012`);
+* a mixed-profile fixture (a Primmel document carrying `selm:` foreign
+  instances preserved byte-for-byte through round-trip);
+* a foreign-profile refusal fixture (`PRFL-009`);
+* a legacy-to-canonical migration fixture per construct, plus a migrated
+  package whose checker findings equal the legacy package's findings;
+* a canonical-form fixed-point fixture (`primmel fmt --check` clean);
+* a malformed-manifest and profile-version-mismatch fixture (`PRFL-002`,
+  `PRFL-005`).
+
+[[digest]]
+=== Diagnostic summary
+
+The profile diagnostics are normatively listed in Annex B of this document.
+The most important are: `PRFL-001` unknown-profile-class, `PRFL-002`
+reserved-namespace-conflict, `PRFL-003` profile-version-unresolved,
+`PRFL-004` legacy-keyword-in-canonical, `PRFL-005` profile-class-undeclared,
+`PRFL-006` profile-attribute-undeclared, `PRFL-007` evaluator-capability-
+unsupported, `PRFL-008` legacy-surface-retired, `PRFL-009`
+foreign-profile-not-executable, `PRFL-010` expression-structure-mismatch,
+`PRFL-011` canonical-roundtrip-drift, `PRFL-012` profile-manifest-malformed.

@@ -1,0 +1,236 @@
+[[profile-manifest]]
+== The profile manifest
+
+[[profile-classes]]
+=== The profile manifest classes
+
+The `primmel/1.0` profile model declares the manifest vocabulary in the
+reserved namespace (an excerpt from the profile model of Annex A):
+
+[source,lml]
+----
+lml "1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+models PrimmelProfile {
+  class Profile {
+    attribute name, String { cardinality 1 }
+    attribute version, String { cardinality 1 }
+    attribute namespace, String { cardinality 1 }
+    attribute prefix, String { cardinality 1 }
+    attribute uri, String { cardinality 1 }
+    attribute lml, String { cardinality 1 default: "1.0" }
+    attribute evaluator, Evaluator { cardinality 1 }
+    attribute constructs, ConstructDescriptor { cardinality 1..n }
+    attribute requires, String { cardinality 0..n }
+    attribute capabilities, ProfileCapability { cardinality 0..n }
+    attribute status, String { cardinality 0..1 }
+    attribute definition, String { cardinality 0..1 }
+  }
+
+  class ConstructDescriptor {
+    attribute keyword, String { cardinality 1 }
+    attribute name, String { cardinality 1 }
+    attribute kind, ConstructKind { cardinality 1 }
+    attribute since, String { cardinality 0..1 }
+    attribute status, String { cardinality 0..1 }
+    attribute replaced_by, String { cardinality 0..1 }
+  }
+
+  enum ConstructKind {
+    value "native" {}
+    value "profile" {}
+    value "special" {}
+  }
+
+  class Evaluator {
+    attribute name, String { cardinality 1 }
+    attribute role, String { cardinality 1 }
+    attribute capabilities, String { cardinality 1..n }
+    attribute foreign, String { cardinality 1 default: "delegate-or-refuse" }
+    attribute uri, String { cardinality 0..1 }
+  }
+
+  class ProfileCapability {
+    attribute id, String { cardinality 1 }
+    attribute description, String { cardinality 0..1 }
+    attribute required, Boolean { cardinality 0..1 default: true }
+  }
+}
+----
+
+The class names above are normative. Additional attributes MAY be declared by
+later profile versions; a profile version 1.0 manifest MUST carry the
+attributes the table below marks required.
+
+[[manifest-attributes]]
+=== Required manifest attributes
+
+[cols="1,1,3", options="header"]
+|===
+|Attribute |Arity |Meaning
+
+|`name` |1 |The profile name: `primmel`.
+|`version` |1 |The profile version: `1.0` for this edition.
+|`namespace` |1 |The reserved namespace URI: `urn:primmel:vocab:`.
+|`prefix` |1 |The reserved namespace prefix: `primmel`.
+|`uri` |1 |The canonical location of the profile model package: the resolvable URI of the `primmel/1.0` model and its manifest instance.
+|`lml` |1 |The LML core version the profile model is written in: `1.0`.
+|`evaluator` |1 |The `primmel::Evaluator` instance naming the semantic evaluator (<<evaluator-boundary>>).
+|`constructs` |1..n |One `primmel::ConstructDescriptor` per construct the profile declares: at minimum one per construct of MN 114 Annex A, plus the special declarations and aliases.
+|`requires` |0..n |Profile identifiers this profile requires; `["primmel/1.0"]` for a self-contained profile, or the list of required profiles.
+|`capabilities` |0..n |`primmel::ProfileCapability` instances declaring the profile's capabilities.
+|`status` |0..1 |Profile lifecycle status (`draft`, `stable`, `deprecated`, `withdrawn`); owner-controlled.
+|`definition` |0..1 |The profile's human-language description (the prose quarantine).
+|===
+
+[[manifest-example]]
+=== The manifest instance
+
+The profile manifest is a canonical LML instance of `primmel::Profile`. Every
+attribute value is ordinary LML data; a nested profile value is an LML
+`instance` value.
+
+[source,lml]
+----
+lml "1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "primmel/1.0" primmel::Profile {
+  name = "primmel"
+  version = "1.0"
+  namespace = "urn:primmel:vocab:"
+  prefix = "primmel"
+  uri = "https://primmel.org/profiles/primmel/1.0/profile.lml"
+  lml = "1.0"
+  status = "draft"
+
+  evaluator = instance primmel::Evaluator {
+    name = "primmel-ts"
+    role = "semantic-evaluator"
+    capabilities = [
+      "expression.evaluate"
+      "quantity.normalize"
+      "check.evaluate"
+      "verdict.recompute"
+      "evidence.record"
+      "twin.runtime"
+      "sst.runtime"
+    ]
+    foreign = "delegate-or-refuse"
+  }
+
+  capabilities = [
+    instance primmel::ProfileCapability {
+      id = "expressions.structured"
+      description = "Expressions are structured primmel::Expression data."
+      required = true
+    }
+    instance primmel::ProfileCapability {
+      id = "quantities.structured"
+      description = "Quantities and units are structured profile data."
+      required = true
+    }
+    instance primmel::ProfileCapability {
+      id = "foreign.preserve"
+      description = "Foreign profiles are preserved losslessly."
+      required = true
+    }
+  ]
+
+  requires = [ "primmel/1.0" ]
+
+  constructs = [
+    instance primmel::ConstructDescriptor {
+      keyword = "class"
+      name = "class"
+      kind = "native"
+    }
+    instance primmel::ConstructDescriptor {
+      keyword = "requirement"
+      name = "primmel::Requirement"
+      kind = "profile"
+      since = "3"
+    }
+    instance primmel::ConstructDescriptor {
+      keyword = "limit"
+      name = "primmel::Limit"
+      kind = "profile"
+      since = "3"
+    }
+    instance primmel::ConstructDescriptor {
+      keyword = "process"
+      name = "primmel::Process"
+      kind = "profile"
+      since = "2"
+    }
+  ]
+
+  definition {
+    The Primmel canonical LML profile, version 1.0. Every Primmel package is a
+    canonical LML document requiring this profile.
+  }
+}
+----
+
+The example lists a subset of the `constructs` entries for brevity; a
+conforming `primmel/1.0` manifest MUST carry one `ConstructDescriptor` for
+every construct row of clause <<construct-mapping,7>> (all 97 registry
+keywords, the four special declarations, and the registered aliases). The
+descriptor's `name` is the canonical class name for a profile construct (for
+example `primmel::Requirement`), the LML construct name for an LML-native
+construct (`class`, `enum`, `namespace`, `mapping`, `string_format`,
+`instance`, `view`), or the LML carrier name for a special declaration
+(<<construct-mapping,7>>).
+
+[[capabilities]]
+=== Capability declarations
+
+A capability declares one semantic contract between the profile and its
+evaluator, or one interchange guarantee. A capability identifier is a
+lower-case dot-separated token; this edition defines:
+
+[cols="1,3"]
+|===
+|Capability id |Meaning
+
+|`expressions.structured` |The profile carries expressions as `primmel::Expression` with `dialect`, `source`, optional `ExprNode` tree, and `span`.
+|`quantities.structured` |The profile carries quantities, units, and quantity kinds as structured profile data (`primmel::Quantity`, `primmel::QuantitySpec`, `primmel::QuantityRegister`).
+|`limits.structured` |Limits are `primmel::Limit` instances with structured arguments, guards, and assertions.
+|`checks.structured` |Checks are `primmel::Check` instances with structured inputs, expression, operator, and threshold.
+|`calculations.structured` |Calculations are `primmel::Calculation` instances with structured signatures and declared math.
+|`verdicts.structured` |Verdicts and acceptance decisions are structured profile data.
+|`evidence.structured` |Evidence records, registries, and run data are structured profile data.
+|`foreign.preserve` |Foreign-profile declarations and instances are preserved losslessly through load/dump.
+|`foreign.delegate` |Foreign profile execution can be delegated to the foreign evaluator.
+|===
+
+A profile version MUST declare at least the capabilities it relies on. An
+evaluator that does not implement a capability marked `required = true` MUST
+refuse the profile with diagnostic `PRFL-007` (unsupported capability); it
+MUST NOT execute partial semantics silently.
+
+[[version-co-release]]
+=== Version and co-release
+
+The profile version, the profile model package, the PARG grammar artifact,
+the conformance corpus, and the toolchain release co-release:
+
+. the profile version is declared by `require "primmel/1.0"` and the manifest;
+. the profile model's `primmel::Profile` manifest declares the same `name` and
+  `version` as the `require` target;
+. the toolchain reports its version and the profile version it implements via
+  `primmel version`/`primmel profile` (toolchain surface; implementation
+  detail);
+. a change to the profile's class or attribute vocabulary is a change-level
+  issue under C163: additive changes are a minor profile version, removals,
+  renames, or type changes are a major profile version. The version number
+  itself is the owner's decision; this document does not choose it.

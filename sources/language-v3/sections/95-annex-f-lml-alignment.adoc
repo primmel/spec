@@ -1,49 +1,97 @@
 [[annex-f-lml-alignment]]
-== Annex F (normative): The LML alignment — the strict-superset proof
+== Annex F (normative): The LML alignment — the canonical LML profile proof
 
-Primmel's data-modelling substrate IS the LutaML Model Language (LML,
-RS 3001 + RS 3010); Primmel strictly extends it with the metrology
-loop's higher constructs. This annex is the proof table: every LML
-construct, its Primmel counterpart, and its status. A status of
-*declined* carries its reason and is final until this annex is
-revised. The registry's Basis column (<<annex-a-constructs,Annex A>>)
-carries the same alignment per construct. Each row names the
-implemented carrier or the recorded refusal; the LML-alignment
-register (TODO.lang-gaps/09–19) carries the full disposition and the
-reopen trigger, and is the authority this table is reconciled to
-(the 2026-10-28 audit).
+Primmel's data-modelling substrate IS the LutaML Model Language (LML, RS
+3001 + RS 3010); Primmel extends it with the metrology loop's higher
+constructs. This annex is the proof table: every LML construct, its Primmel
+counterpart, and its status. A status of *declined* carries its reason and is
+final until this annex is revised. The registry's Basis column
+(<<annex-a-constructs,Annex A>>) carries the alignment per construct.
 
-[cols="2,2,2,3", options="header"]
+From the canonical LML profile edition (MN 115, primmel/spec#107), the
+alignment is no longer a claim of syntax resemblance: Primmel is a
+*canonical LML profile*.
+
+* **LML core grammar is unchanged.** Primmel adds no keyword, token, or
+  production to LML. Primmel-native data-model constructs stay canonical
+  LML.
+* **Primmel-greater constructs are `primmel:` profile classes.** They are
+  declared by the `primmel/1.0` profile model in the reserved namespace
+  `urn:primmel:vocab:` (prefix `primmel`) and instantiated with standard
+  LML constructs only (`instance`, attributes, lists, maps, nested
+  instances, references). The complete construct mapping is MN 115 clause
+  7 and the profile class catalogue is MN 115 Annex A.
+* **Expressions, limits, checks, calculations, and quantities are
+  structured profile data** (`primmel::Expression`, `primmel::Limit`,
+  `primmel::Check`, `primmel::Calculation`, `primmel::Quantity`,
+  `primmel::QuantitySpec`); Primmel remains the semantic evaluator.
+* **Foreign profiles** (`selm:`, `selagraph:`, others) are preserved
+  losslessly and delegated or refused with diagnostics (MN 115 clause 13).
+* **No LML construct is dropped.** The table below records, per LML
+  construct, the canonical Primmel carrier or the recorded refusal.
+
+[cols="2,2,3,2", options="header"]
 |===
-|LML construct |LML ref |Primmel counterpart |Status
+|LML construct |LML ref |Primmel canonical carrier |Status
 
-|package / models scope |lang §Package |`package` (<<model-structure,9>>) |aligned (v2)
-|class |lang §Class |`class` |aligned (v2; inherit)
-|attribute (+ cardinality) |lang §Attribute |`datum` (<<subject-model,10.2>>); `attribute_definition`, `identity_slot`, capability parameters and form fields remain the plane-specific carriers |adopted: the `datum` construct; the four-plane carrier unification is TODO.lang-gaps/04 — the unification doctrine is <<datum-unification>>
-|attribute `default` + nil policy |decl §Attribute defaults |`default` on `attribute_definition`; `render_nil` on wire mappings |implemented on the existing carriers; no separate datum facets (TODO.lang-gaps/10 — no corpus demand)
-|instance-type override `isa` |decl §isa |— |DECLINED (TODO.lang-gaps/10 — zero corpus use; reopen on the first corpus demand)
-|value types |lang §Value |`value_types` plane |aligned (v3)
-|enums |lang §Enums |`enum` |aligned (v2; inherit)
-|enum member payloads `member_fields` |decl §Enum member payloads |`enum_values` + `payload_class` payloads (dimension-bound profiles) |implemented by the existing shape; the separate `member_fields` block spelling DECLINED (TODO.lang-gaps/12)
-|table-driven enums `from_table` |decl §Table-driven enums |dimension-bound table profiles |DECLINED (TODO.lang-gaps/12 — a compile-time table expansion inverts the artifact direction)
-|derived fields `derive` |decl §Derived fields |DERIVED variables + `calculation` binding |aligned (the computation is a declared calculation — Primmel binds it in-language)
-|grammar-backed string formats `string_format` |decl §String formats |`string_format` (thin artifact reference) |adopted this revision
-|serialization mappings (xml) |lang §Serialization |`mapping xml` (<<serialization,16.2>>) |adopted this revision (compiles to the kernel profile)
-|serialization mappings (key-value) |decl §Mapping blocks |`mapping yaml/json/toml/csv` with `map`/`map_key`/`map_value` |adopted this revision
-|namespaces (uri + prefix) |lang §Namespacing |`namespace` blocks (<<model-structure,9.6>>) |adopted this revision
-|external file inclusion |lang §Reuse |the include directive (<<include-directive,16.2>>) + package merge |aligned (v2)
-|internal references |lang §Reuse |urn references + the expression language's internal navigation (lang-spec/18, /24) |aligned + extended
-|LutaML Path expressions |lutaml-path |internal navigation in the expression language; urns for external citation |DECLINED as a separate path syntax (TODO.lang-gaps/14 — expressions navigate internally, urns cite externally; two address owners already)
-|model register |model-register |the workspace locator plane (`.primmel/locators.prl`, qualified imports, the closure report — lang-spec/15) + registration and mixed-version composition rules |adopted (1.21.41; C187/C188)
-|model/value transforms |model-transform |the declared mapping artifact (source/target packages, accepted pairs, value transforms) |adopted this revision
-|model collections |model-collection |package composition (`uses`/`requires`) + collections |aligned (v2)
-|source-declared versions + change levels |model-evolution |package `version` (in source) + change-level rules over model-diff (<<checker,C163>>) |adopted this revision
-|validation rules |lang §Validation |the checker (<<checker,clause 17>>; Annex B) |exceeds — Primmel adds provisions, coverage, composition, the prose quarantine
+|package / models scope |lang §Package |LML `package` / `models`; manifest `primmel::Package` (MN 115 clause 10) |aligned (LML-native)
+|class |lang §Class |LML `class` inside `models` (with `primmel::DataClass` marker for the legacy `#data` form) |aligned (LML-native)
+|attribute (+ cardinality) |lang §Attribute |LML `attribute` (+ `primmel::Datum` / `primmel::AttributeDefinition` facet companion for unit, origin, scope, modality, etc.) |aligned (LML-native value declaration; profile facet companion)
+|attribute `default` + nil policy |decl §Attribute defaults |LML `attribute` block `default` / `render_nil`; profile companions where needed |aligned
+|instance-type override `isa` |decl §isa |LML `instance` with `isa` (LML core) |aligned
+|value types |lang §Value |LML `data_type` / `primitive` (LML-native) |aligned (LML-native)
+|enums |lang §Enums |LML `enum` |aligned (LML-native)
+|enum member payloads `member_fields` |decl §Enum member payloads |LML `enum` members with payload attributes; profile attributes where enum-bound |aligned (LML-native; MN 114 records the earlier declined spelling)
+|table-driven enums `from_table` |decl §Table-driven enums |DECLINED as a separate grammar construct (MN 114 Annex F); table lookups are profile `primmel::Table` data |declined (recorded)
+|derived fields `derive` |decl §Derived fields |LML `derive` field + `primmel::Expression` (`primmel::Datum.derived` / `primmel::Calculation`) |aligned + extended (structured data)
+|grammar-backed string formats `string_format` |decl §String formats |LML `string_format :<name> { artifact, root }` |aligned (LML-native)
+|serialization mappings (xml) |lang §Serialization |LML `mapping xml <Class> { ... }` |aligned (LML-native)
+|serialization mappings (key-value) |decl §Mapping blocks |LML `mapping yaml/json/toml/csv <Class> { ... }` |aligned (LML-native)
+|namespaces (uri + prefix) |lang §Namespacing |LML `namespace Name { uri "..." prefix "..." }`; reserved `primmel` namespace `urn:primmel:vocab:` |aligned (LML-native; reserved namespace)
+|associations |lang §Association |LML `association <Name> { ... }` |aligned (LML-native)
+|data types and primitives |lang §Data type |LML `data_type` / `primitive` |aligned (LML-native)
+|views |lang §View |LML `view <Name> { show ... hide ... }` + `primmel::ViewProfile` descriptor |aligned (LML-native + profile descriptor)
+|external file inclusion |lang §Reuse |LML `require "..."` (profile requirement `require "primmel/1.0"`) |aligned (LML-native)
+|internal references |lang §Reuse |LML `ref:(path)` + `primmel::Ref` (typed relation / provenance) |aligned + extended
+|LutaML Path expressions |lutaml-path |Internal navigation in `primmel::ExprNode` (`primmel::Expression` body); urns for external citation |adopted as structured expression data (not a separate top-level path syntax)
+|model register |model-register |Workspace `primmel::Locator` and closure report; profile instance |aligned (profile data)
+|model/value transforms |model-transform |Declared mapping artifact (`primmel::ModelMapping`) and `primmel::Calculation` |aligned (profile data)
+|model collections |model-collection |Package composition (`uses` / `primmel::Use`) + collections |aligned
+|source-declared versions + change levels |model-evolution |`primmel::Package.version`, `primmel::Edition`, change-level rules over model-diff (C163) |aligned
+|validation rules |lang §Validation |The checker (<<checker,clause 17>>; Annex B) + canonical profile rules C195–C204 (MN 115 Annex B) |exceeds — Primmel adds provisions, coverage, composition, the prose quarantine, the profile interchange rules
 |operations (UML round-trip metadata) |decl §Operations |— |DECLINED: Primmel models subjects-and-loops, not class diagrams; XMI-sourced behavior converts to behaviors/processes at adoption time. Revisit only if a corpus source demands the round-trip.
 |===
 
-The higher constructs — subjects, promises, requirements, processes
-with step signatures, conformance tests and runs, evidence, forms,
-attestation — have NO LML counterpart: they are the strictly-greater
-side of the relationship (<<requirements-and-conformance,clauses 11>>
-to <<attestation,20>>).
+The higher constructs — subjects, promises, requirements, processes with
+step signatures, conformance tests and runs, evidence, forms, attestation,
+platform modules — have NO LML core counterpart: they are the
+strictly-greater side of the relationship, carried as `primmel:` canonical
+LML profile classes (<<requirements-and-conformance,clauses 11>> to
+<<attestation,20>>, and MN 115 clause 7). The strictly-greater construction
+is thus expressed *within* LML: LML core is unchanged, and the profile model
+supplies the vocabulary.
+
+=== The profile boundary
+
+Three rules bound the superset:
+
+. **Core closure.** No Primmel construct is added to the LML grammar; every
+  Primmel construct is either an LML-native construct or a profile class
+  instance using LML core syntax.
+. **Evaluation separation.** LML carries the data (expressions, limits,
+  checks, calculations, quantities, verdicts, evidence); the Primmel
+  evaluator executes it. LML never evaluates; Primmel never needs a
+  bespoke parse of profile data.
+. **Foreign preservation.** Profiles outside `primmel` — notably `selm:` and
+  `selagraph:` — are preserved losslessly; their execution is delegated or
+  refused, and their semantics are never coerced into Primmel semantics.
+
+=== Correspondence with the LML lineage
+
+The LML-alignment register (TODO.lang-gaps/09–19) and the strict-superset
+proof of earlier editions remain the historical record. The canonical LML
+profile mapping of MN 115 clause 7 supersedes the earlier Primmel-specific
+pending rows: every LML construct above is either LML-native in canonical
+Primmel or carried by a `primmel::` profile class. A discrepancy between
+this annex and MN 115 clause 7 is a defect in one of them; MN 115 clause 7
+governs the mapping and this annex records the LML-side alignment.

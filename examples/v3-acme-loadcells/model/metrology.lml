@@ -1,0 +1,135 @@
+// The fictional demonstration: the v3 constructs in one small model —
+// the args-bound limits with a when-guard, the structured expression
+// carriers, the collection navigation. Every name is invented for teaching.
+// Canonical LML profile document (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_loadcells {
+  uri "urn:primmel:package:acme-loadcells:"
+  prefix "acme-loadcells"
+}
+
+instance "served_load" primmel::Symbol {
+  type = "number"
+  quantity_kind = "mass"
+  unit = "kg"
+}
+
+instance "indication_error" primmel::Verdict {
+  quantity = instance primmel::QuantitySpec {
+    quantity_kind = "mass"
+    unit = "kg"
+  }
+  derive = instance primmel::Expression {
+    dialect = "ocl"
+    source = "abs(served_load - reference_load)"
+  }
+  inputs = [ "reference_load" ]
+}
+
+instance "/req/metrology/indication" primmel::Requirement {
+  label = "Indication error across the range"
+  limits = [
+    instance primmel::Limit {
+      id = "low-range"
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "verdict:indication_error"
+          kind = "verdict"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "symbol:served_load"
+          kind = "symbol"
+        }
+      ]
+      guard = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= 100"
+      }
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+    instance primmel::Limit {
+      id = "high-range"
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "verdict:indication_error"
+          kind = "verdict"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "symbol:served_load"
+          kind = "symbol"
+        }
+      ]
+      guard = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e > 100"
+      }
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+  ]
+  verification = instance primmel::Verification {
+    method = "testing"
+  }
+}
+
+instance "/conf/indication-check" primmel::ConformanceTest {
+  label = "The indication check"
+  type = "Testing"
+  targets = [ "/req/metrology/indication" ]
+  result_forms = [ "indication-record" ]
+  variables = [
+    instance primmel::Variable {
+      id = "reference_load"
+      type = "number"
+      unit = "kg"
+      source = "measured"
+    }
+    instance primmel::Variable {
+      id = "readings"
+      type = "collection"
+      source = "measured"
+      definition "The paired readings"
+    }
+    instance primmel::Variable {
+      id = "all_within"
+      type = "boolean"
+      source = "derived"
+      derivation = instance primmel::Expression {
+        dialect = "ocl"
+        source = "readings -> forAll(r | r.error <= r.allowed)"
+      }
+    }
+  ]
+}
+
+instance "conformance_test:/conf/indication-check:acceptance_criteria" primmel::Check {
+  expression = instance primmel::Expression {
+    dialect = "ocl"
+    source = "all_within"
+  }
+  refs = [
+    instance primmel::Ref {
+      predicate = "derives-from"
+      target = "conformance_test:/conf/indication-check"
+      role = "provenance"
+    }
+  ]
+}

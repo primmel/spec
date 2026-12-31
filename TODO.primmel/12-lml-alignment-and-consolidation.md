@@ -1,5 +1,28 @@
 # 12 — LML alignment + consolidation: the implementation graph
 
+**Status note (2027-01-01, primmel/spec#107).** The specification half of the
+canonical LML profile program has landed in this repository: MN 115
+(`sources/canonical-lml-profile/`) specifies Primmel as a canonical LML
+profile — LML core grammar unchanged; LML-native data-model constructs stay
+canonical LML; Primmel-greater constructs are `primmel:` profile classes in
+the reserved namespace `urn:primmel:vocab:` (prefix `primmel`); expressions,
+limits, checks, calculations, and quantities are structured profile data;
+the `primmel/1.0` profile manifest and `primmel::Profile` class; the
+construct-by-construct mapping of all 97 registry constructs; the PARG
+contract (accept/emit canonical LML, no arbitrary top-level keywords,
+expression sub-grammar confined to `primmel::Expression`); package layout and
+manifest mapping (`.lml`, `primmel::Package`, `primmel::ModelMapping`,
+`primmel::SourceFragment`, `primmel::Locator`); canonical form; the migration
+lens and compatibility window (dates and version numbers left to the owner);
+foreign-profile lossless preservation and delegate-or-refuse; conformance
+classes and the profile diagnostics `PRFL-001`–`PRFL-012` / rules C195–C204.
+The v3 example packages are converted to canonical LML profile documents and
+validated by `scripts/check-v3-examples.mjs`. MN 114's clauses 1, 5, 6, 7, 8,
+10, 11, 12, 15, 16, 17, Annex A/B/D/F are updated correspondingly. The
+implementation work remains in primmel/primmel-ts#324–#327 (PARG grammar,
+profile model package, structured expressions, corpus migration). The
+historical plan below is retained.
+
 *The work program for the revised Primmel language (2026-10-12). The
 gap register it implements: `primmel-ts/TODO.lang-gaps/00–19`. The
 reference implementations to align with: LML spec

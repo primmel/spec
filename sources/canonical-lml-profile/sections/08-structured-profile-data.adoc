@@ -1,0 +1,373 @@
+[[structured-data]]
+== Structured profile data
+
+[[structured-data-rule]]
+=== Structured data, evaluator semantics
+
+Primmel's executable semantics are carried as structured profile data, not
+as opaque bespoke syntax. An expression is an instance of
+`primmel::Expression`; a limit is an instance of `primmel::Limit`; a check
+is an instance of `primmel::Check`; a calculation is an instance of
+`primmel::Calculation`; a quantity is an instance of `primmel::Quantity` or
+`primmel::QuantitySpec`. Each class is declared in the profile model (Annex
+A) and instantiated with ordinary LML `instance` syntax.
+
+The structured data is *data*: a generic LML parser reads it, validates its
+types and cardinalities from the profile model, preserves it, and emits it
+canonically. Primmel remains the semantic evaluator: it reads the structured
+data and evaluates expressions, normalizes quantities, evaluates checks,
+recomputes verdicts, records evidence, and runs twins/SST. The two layers
+share the profile model and nothing else.
+
+[[structured-data-example]]
+=== Worked example
+
+A requirement whose limit is structured data:
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "/req/metrology/indication" primmel::Requirement {
+  label = "Indication error across the range"
+
+  limits = [
+    instance primmel::Limit {
+      id = "low-range"
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "verdict:indication_error"
+          kind = "verdict"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "symbol:served_load"
+          kind = "symbol"
+        }
+      ]
+      guard = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= 100"
+      }
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+  ]
+
+  verification = instance primmel::Verification {
+    method = "testing"
+  }
+}
+----
+
+Every value is an LML value: a string, a list, or a nested `instance`. No
+bespoke facet syntax appears.
+
+[[expression-data]]
+=== Expressions
+
+`primmel::Expression` is declared by the profile model as:
+
+[source,lml]
+----
+class Expression {
+  attribute dialect, ExpressionDialect { cardinality 1 }
+  attribute source, String { cardinality 1 }
+  attribute body, ExprNode { cardinality 0..1 }
+  attribute span, SourceSpan { cardinality 0..1 }
+  attribute bindings, ArgBinding { cardinality 0..n }
+  attribute extensions, Hash { cardinality 0..1 }
+}
+
+enum ExpressionDialect {
+  value "ocl" {}
+  value "asciimath" {}
+  value "latex" {}
+  value "unicodemath" {}
+  value "mathml" {}
+  value "omml" {}
+  value "plurimath" {}
+}
+----
+
+Rules:
+
+. `source` is the verbatim expression text as authored (for the legacy
+  `ocl{...}` carrier, the text between the braces; for an inline block, the
+  block's raw text). It MUST round-trip byte-for-byte: the serializer emits
+  `source` unchanged, and the evaluator prints canonical source from the
+  tree only when it is explicitly asked to canonicalize.
+. `dialect` selects the expression language. `ocl` is the boolean/logic
+  dialect of MN 114 clause 11.1.4; the math notations (`asciimath`, `latex`,
+  `unicodemath`, `mathml`, `omml`) are the calculation-math notations of MN
+  114 clause 13.8; `plurimath` marks a formula requiring the Plurimath
+  engine.
+. `body` is the optional structured tree: an `ExprNode` (below). When
+  present, it MUST be structurally consistent with `source` (a parse of
+  `source` in `dialect` equals `body`; the checker verifies this, rule
+  C203). Unknown expression syntax is preserved in `source` and as
+  `ExprNode` `kind = "opaque"` with `source` and `span`, never dropped.
+. `span` is the source span of the expression (file, line, column, byte
+  offsets). The structured tree's nodes carry their own spans where known.
+. `bindings` is the argument scope (`ArgBinding`) where the expression is a
+  limit's or check's body.
+. Unknown extensions of the expression node vocabulary are preserved in
+  `extensions` (a map) rather than rejected.
+
+`primmel::ExprNode` is a single discriminated class (one class, a `kind`
+enum) so every node is an LML instance of one profile class:
+
+[source,lml]
+----
+class ExprNode {
+  attribute kind, ExprNodeKind { cardinality 1 }
+  attribute value, String { cardinality 0..1 }
+  attribute literal_type, String { cardinality 0..1 }
+  attribute name, String { cardinality 0..1 }
+  attribute path, String { cardinality 0..1 }
+  attribute operator, String { cardinality 0..1 }
+  attribute left, ExprNode { cardinality 0..1 }
+  attribute right, ExprNode { cardinality 0..1 }
+  attribute condition, ExprNode { cardinality 0..1 }
+  attribute then_branch, ExprNode { cardinality 0..1 }
+  attribute else_branch, ExprNode { cardinality 0..1 }
+  attribute callee, String { cardinality 0..1 }
+  attribute arguments, ExprNode { cardinality 0..n }
+  attribute iterator, String { cardinality 0..1 }
+  attribute parameter, String { cardinality 0..1 }
+  attribute body, ExprNode { cardinality 0..1 }
+  attribute source, String { cardinality 0..1 }
+  attribute span, SourceSpan { cardinality 0..1 }
+}
+----
+
+`ExprNodeKind` values: `literal`, `path`, `call`, `unary`, `binary`,
+`conditional`, `navigation`, `list`, `map`, `lambda`, `opaque`. The OCL
+precedence and iterators of MN 114 clause 11.1.4 fix the tree shape:
+`binary` carries `operator`, `left`, `right`; `call` carries `callee` and
+`arguments`; `conditional` carries `condition`, `then_branch`,
+`else_branch`; `navigation` carries `path`/`left`, `iterator`, `parameter`,
+`body`; `lambda` carries `parameter` and `body`.
+
+[[limit-data]]
+=== Limits and checks
+
+`primmel::Limit` is the structured limit:
+
+[source,lml]
+----
+class Limit {
+  attribute id, String { cardinality 0..1 }
+  attribute args, ArgBinding { cardinality 0..n }
+  attribute guard, Expression { cardinality 0..1 }
+  attribute assertion, Expression { cardinality 1 }
+  attribute modality, Modality { cardinality 0..1 }
+  attribute relative_to, String { cardinality 0..1 }
+  attribute notes, String { cardinality 0..1 }
+  attribute quantity, QuantitySpec { cardinality 0..1 }
+  attribute accepts, VerdictBinding { cardinality 0..1 }
+  attribute acceptance, AcceptanceDecision { cardinality 0..1 }
+  attribute discrepancy, Discrepancy { cardinality 0..1 }
+  attribute refs, Ref { cardinality 0..n }
+}
+
+class ArgBinding {
+  attribute name, String { cardinality 1 }
+  attribute source, String { cardinality 1 }
+  attribute kind, ArgSourceKind { cardinality 0..1 }
+  attribute column, String { cardinality 0..1 }
+}
+----
+
+`primmel::Check` is the consolidated evaluate-and-compare construct:
+
+[source,lml]
+----
+class Check {
+  attribute id, String { cardinality 0..1 }
+  attribute kind, CheckKind { cardinality 0..1 }
+  attribute inputs, TypedInput { cardinality 0..n }
+  attribute expression, Expression { cardinality 0..1 }
+  attribute operator, ComparisonOperator { cardinality 0..1 }
+  attribute threshold, Threshold { cardinality 0..1 }
+  attribute on_violation, String { cardinality 0..1 }
+  attribute description, String { cardinality 0..1 }
+  attribute refs, Ref { cardinality 0..n }
+}
+----
+
+`CheckKind` values: `boolean`, `comparison`, `acceptance_criteria`,
+`precondition`, `invariant`, `pass_fail`, `run_validity`.
+`ComparisonOperator` values: `eq`, `ne`, `lt`, `lte`, `gt`, `gte`.
+`ArgSourceKind` values: `symbol`, `table`, `datum`, `verdict`, `attribute`,
+`observable`, `self`, `process`, `member`, `calculation`, `package`.
+
+The legacy surface forms (`limit { ... }`, `acceptance_criteria`,
+`validate_measurement`, `pass_fail { pass_if ... }`, `constraint`) all fold
+into these classes; a conforming serializer emits the canonical structured
+form. `Threshold` carries either a declared `symbol` or a `value` (a
+`primmel::Quantity`).
+
+[[calculation-data]]
+=== Calculations
+
+`primmel::Calculation` is the structured calculation:
+
+[source,lml]
+----
+class Calculation {
+  attribute id, String { cardinality 1 }
+  attribute inputs, CalculationInput { cardinality 0..n }
+  attribute output, CalculationOutput { cardinality 1 }
+  attribute form, CalculationForm { cardinality 1 }
+  attribute math, MathBlock { cardinality 0..1 }
+  attribute expression, Expression { cardinality 0..1 }
+  attribute lookup, Lookup { cardinality 0..1 }
+  attribute profile, String { cardinality 0..1 }
+  attribute params, Parameter { cardinality 0..n }
+  attribute refs, Ref { cardinality 0..n }
+}
+
+class MathBlock {
+  attribute notation, MathNotation { cardinality 1 }
+  attribute formula, String { cardinality 1 }
+  attribute formula_tree, ExprNode { cardinality 0..1 }
+  attribute span, SourceSpan { cardinality 0..1 }
+}
+
+class CalculationInput {
+  attribute name, String { cardinality 1 }
+  attribute type, String { cardinality 1 }
+  attribute unit, String { cardinality 0..1 }
+  attribute quantity_kind, String { cardinality 0..1 }
+  attribute range, Range { cardinality 0..1 }
+  attribute default, String { cardinality 0..1 }
+  attribute enum_values, String { cardinality 0..n }
+  attribute symbol, String { cardinality 0..1 }
+  attribute description, String { cardinality 0..1 }
+}
+
+class CalculationOutput {
+  attribute name, String { cardinality 1 }
+  attribute type, String { cardinality 1 }
+  attribute unit, String { cardinality 0..1 }
+  attribute quantity_kind, String { cardinality 0..1 }
+  attribute range, Range { cardinality 0..1 }
+  attribute symbol, String { cardinality 0..1 }
+  attribute description, String { cardinality 0..1 }
+}
+----
+
+`CalculationForm` values: `math`, `expression`, `lookup`, `profile`.
+`MathNotation` values: `asciimath`, `latex`, `unicodemath`, `mathml`,
+`omml`, `plurimath`. `formula` is the verbatim formula text; `formula_tree`
+is its optional structured tree; the notation is authoritative and the
+evaluator parses it (C165, C166). The `expression` form is the retired OCL
+calculation surface, accepted read-only during the migration window.
+
+[[quantity-data]]
+=== Quantities and units
+
+`primmel::Quantity` preserves the exact authored literal (MN 114 clause
+13.3 numeric semantics: `2.10` stays `2.10`):
+
+[source,lml]
+----
+class Quantity {
+  attribute value, String { cardinality 1 }
+  attribute unit, String { cardinality 1 }
+  attribute quantity_kind, String { cardinality 0..1 }
+  attribute uncertainty, String { cardinality 0..1 }
+  attribute tolerance, String { cardinality 0..1 }
+  attribute origin, Origin { cardinality 0..1 }
+  attribute span, SourceSpan { cardinality 0..1 }
+}
+
+class QuantitySpec {
+  attribute quantity_kind, String { cardinality 0..1 }
+  attribute unit, String { cardinality 0..1 }
+  attribute range, Range { cardinality 0..1 }
+  attribute default, String { cardinality 0..1 }
+  attribute enum_values, String { cardinality 0..n }
+  attribute symbol, String { cardinality 0..1 }
+}
+
+class Range {
+  attribute min, String { cardinality 0..1 }
+  attribute max, String { cardinality 0..1 }
+}
+
+enum Origin {
+  value "declared" {}
+  value "design-fixed" {}
+  value "observed" {}
+  value "computed" {}
+}
+----
+
+`primmel::QuantityRegister` carries kinds and units as data: `QuantityKind`
+(`id`, `dimensions`, `si_unit`, `description`), and `Unit` (`id`, `symbol`,
+`label`, `kind`, `factor`, `offset`, `spelling_variants`, `unitsdb`).
+Authoritative unit and quantity-kind references keep the closed namespace
+vocabulary `si:` and `unitsdb:` (C167). Kind coherence and unit resolution
+remain checker/evaluator rules (C32, C33, C114, C115, C118, C177); the
+profile data carries the declarations and the references, never the
+arithmetic.
+
+[[source-data]]
+=== References, provenance, and source spans
+
+`primmel::Ref` is the typed relation and provenance carrier:
+
+[source,lml]
+----
+class Ref {
+  attribute predicate, String { cardinality 1 }
+  attribute target, String { cardinality 1 }
+  attribute role, RefRole { cardinality 0..1 }
+  attribute note, String { cardinality 0..1 }
+  attribute span, SourceSpan { cardinality 0..1 }
+}
+
+enum RefRole {
+  value "provenance" {}
+  value "citation" {}
+  value "relation" {}
+}
+
+class SourceSpan {
+  attribute file, String { cardinality 0..1 }
+  attribute line, Integer { cardinality 0..1 }
+  attribute column, Integer { cardinality 0..1 }
+  attribute length, Integer { cardinality 0..1 }
+  attribute offset, Integer { cardinality 0..1 }
+  attribute end_offset, Integer { cardinality 0..1 }
+  attribute end_line, Integer { cardinality 0..1 }
+  attribute end_column, Integer { cardinality 0..1 }
+}
+----
+
+Every parsed element of the profile model retains a source span in the
+parser's AST, keyed by its instance identity (the LML instance name or a
+derived path). Spans are metadata: the canonical serializer does not emit
+them unless the source explicitly authors a `span` attribute, and a
+round-trip from canonical LML without spans is still a valid semantic
+model. The migration lens records the original file, line, and column of
+every migrated legacy element in the migration report and in the AST; the
+canonical document MAY carry them in `SourceSpan` attributes for audit.
+
+The prose quarantine remains normative (MN 114 clause 8.7): human-language
+text appears only in `label`, the LML `definition` block, and expression
+`source` (which is data). `primmel::Ref.note` is a short machine-facing
+annotation (required to be non-prose when it repeats a `definition`); a
+free-text citation remains the `target` of a `derives-from` reference.

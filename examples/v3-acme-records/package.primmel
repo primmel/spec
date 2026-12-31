@@ -1,6 +1,23 @@
-package {
-  id acme-records
-  title "Acme records — the fictional v3 demonstration (forms and evidence)"
-  version "2026.1"
-  language v3.4
+// The fictional demonstration: forms and evidence. Every name is invented.
+// Canonical LML profile manifest (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_records {
+  uri "urn:primmel:package:acme-records:"
+  prefix "acme-records"
+}
+
+instance "acme-records" primmel::Package {
+  title = "Acme records — the fictional v3 demonstration (forms and evidence)"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
 }

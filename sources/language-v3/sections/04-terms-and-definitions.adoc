@@ -182,3 +182,14 @@ the adjacency form of the model's edge-bearing facets, exported by the
 toolchain as a versioned one-way projection with a forward and a reverse
 index, consumed for change-impact reads ("what does this change
 affect?") without walking the authored trees (<<impact-graph,17.8>>)
+
+[[term-canonical-lml-profile]]
+=== canonical LML profile
+the canonical LutaML Model Language (LML) interchange form of a Primmel
+document: canonical LML carrying `lml "1.0"`, `require "primmel/1.0"`, and
+the reserved `primmel` namespace (`urn:primmel:vocab:`, prefix `primmel`),
+with Primmel-native data-model constructs as LML core constructs and
+Primmel-greater constructs as `primmel::` profile class instances. The
+construct mapping, profile model, PARG contract, canonical form, migration
+lens, and foreign-profile rules are specified in the companion part MN 115,
+_Primmel as a Canonical LML Profile_.

@@ -21,6 +21,12 @@ edition recorded in Annex A). The data-modeling basis of Primmel
 (<<semantic-basis,6.2>>): packages, classes, attributes,
 enumerations, instances, references, value types, and the
 serialization mappings.
+* _MN 115: Primmel as a Canonical LML Profile_ (this repository,
+`sources/canonical-lml-profile/`). The canonical LML profile
+specification: the construct-by-construct mapping, the `primmel/1.0`
+profile model and manifest, the PARG contract, canonical form, migration,
+and foreign-profile preservation. Normative for the canonical LML
+interchange where this document and MN 115 overlap.
 * <<MMEL-SPEC>>, _MMEL: the Metanorma Element Modeling Language_
 (the reconciled parts: data model, forms, symbols, calculations,
 state machines, process model, measurement, terminology,

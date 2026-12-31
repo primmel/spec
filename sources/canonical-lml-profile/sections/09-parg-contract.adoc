@@ -1,0 +1,149 @@
+[[parg-contract]]
+== The PARG contract
+
+[[parg-two-layers]]
+=== Two grammar layers
+
+The Primmel PARG grammar (the `primmel.parg` grammar artifact compiled and
+consumed by the parser runtime) is restated around canonical LML interchange.
+It has exactly two layers:
+
+. **The LML core layer** — the canonical LML 1.0 grammar (lutaml/lutaml and
+  lutaml-rs; RS 3001 and RS 3010), reused or ported verbatim. Primmel adds
+  no production to it and changes no precedence, token, or string rule.
+. **The profile layer** — the profile classes and value types declared by
+  the required profile models. The profile layer validates instances against
+  the profile model (attributes, types, cardinalities, enums) and parses the
+  expression sub-grammar only where the profile model declares an
+  `Expression` value.
+
+[source,ebnf]
+----
+PrimmelDocument  ::= LmlCoreDocument
+                     (* canonical LML 1.0: lml prologue, require, namespace,
+                        models/package, class/enum/data_type/primitive,
+                        mapping, string_format, view, association, instance *)
+
+LmlCoreDocument  ::= 'lml' QuotedVersion
+                     { 'require' QuotedString }
+                     { NamespaceDecl }
+                     { CoreDecl | ProfileInstance }
+
+ProfileInstance  ::= 'instance' QuotedName QualifiedType InstanceBody
+                   | QualifiedType QuotedName InstanceBody
+                   | 'instances' [ Name ] '{' { ProfileInstance } '}'
+QualifiedType    ::= ProfilePrefix '::' ClassName
+ProfilePrefix    ::= 'primmel' | ForeignPrefix
+InstanceBody     ::= '{' { AttributeAssign | NestedInstance } '}'
+AttributeAssign  ::= Identifier '=' Value
+NestedInstance   ::= 'instance' QualifiedType InstanceBody
+Value            ::= String | Number | Boolean | Null | List | Map
+                   | NestedInstance | Reference | ExpressionValue
+ExpressionValue  ::= 'instance' 'primmel::Expression' ExpressionBody
+                   (* the ONLY point where the expression sub-grammar is
+                      entered: dialect-selected, structured, span-bearing *)
+----
+
+The expression sub-grammar (the OCL precedence grammar of MN 114 clause 17
+and the math notations of MN 114 clause 13.8) exists only as the accepted
+content of `Expression.source` and `ExprNode`/`MathBlock` values, selected
+by the expression's `dialect`. It is never a top-level syntax and never a
+construct keyword.
+
+[[parg-accept-emit]]
+=== Accept and emit
+
+A conforming PARG grammar implementation:
+
+. MUST accept every canonical LML document whose core grammar is LML 1.0 and
+  whose profile instances resolve against a required profile model;
+. MUST accept the `primmel/1.0` profile model and every foreign profile
+  model as ordinary canonical LML;
+. MUST parse a profile instance's attributes according to the profile class
+  declaration: unknown attributes of a known class are the diagnostic
+  `PRFL-006`; a class not declared by a required profile is `PRFL-005`;
+. MUST NOT accept a legacy-surface top-level keyword (`requirement`,
+  `process`, `subject`, `form`, `verdict`, `package { ... }`, and any other
+  keyword of MN 114 Annex A) as a canonical top-level construct. In
+  canonical mode such a keyword is the diagnostic `PRFL-004`. The legacy
+  reader (<<migration,12>>) interprets them only in legacy mode during the
+  owner-approved migration window;
+. MUST emit canonical LML (<<canonical-form,11>>) for every model it
+  serializes: deterministic, idempotent, and free of legacy keywords;
+. MUST preserve source spans on parsed nodes and MUST NOT reproduce
+  comments in canonical output unless the document model retains them
+  (LML canonical-form rule);
+. MUST compile the grammar into a deterministic sealed artifact: the same
+  grammar source always yields byte-identical artifact output, and the
+  artifact records the LML core version and the profile version(s) it
+  implements.
+
+[[parg-no-arbitrary-keywords]]
+=== No arbitrary top-level keywords
+
+The top level of a canonical Primmel document is closed by the LML core
+grammar and the required profile models. A top-level token that is not:
+
+* an LML core construct keyword (`lml`, `require`, `namespace`, `models`,
+  `package`, `class`, `enum`, `data_type`, `primitive`, `association`,
+  `mapping`, `string_format`, `view`, `instance`, `instances`, `include`,
+  and the LML declaration modifiers), or
+* a profile class of a required profile (`primmel::<Class>` or
+  `<foreign>::<Class>`) named in an LML `instance` declaration, or
+* an LML core construct inside `models`/`package`/`class`/`enum`/`view`
+
+is NOT a valid top-level construct. In strict mode it is a parse error
+(`PRFL-005`); in lenient mode it is NOT silently skipped when it is a
+valid LML declaration or instance in a declared foreign namespace — it is
+preserved losslessly as a foreign-profile node (<<foreign-profiles,13.3>>).
+Lenient mode skips only truly unknown non-LML tokens, recording a warning,
+never a semantic node.
+
+This closes the previous surface's escape hatch: adding a Primmel construct
+is a profile-model addition (a new class and `ConstructDescriptor` in a new
+profile version), never a new top-level keyword. The construction freeze of
+MN 114 Annex A is consequently a profile-model review, not a parser-keyword
+review.
+
+[[parg-emit-canonical]]
+=== Emitting canonical LML
+
+A conforming serializer emits canonical LML profile documents:
+
+* the `lml "1.0"` prologue, then `require` declarations (profile requires
+  first, document requires in declaration order), then namespace
+  declarations (the reserved `primmel` namespace first where declared, then
+  the model namespace, the rest in declaration order);
+* then `models` blocks (classes, enums, data types, primitives), wire
+  `mapping` blocks, `string_format` declarations, `view` declarations,
+  associations, and instances, in the LML canonical order;
+* profile instances in the order LML canonical form fixes for instances;
+* attribute values quoted per LML's value rules (`[A-Za-z0-9_]+` bare,
+  otherwise double-quoted with `\"` and `\\` only);
+* no legacy keyword and no comment (comments are lexical trivia in LML);
+* a single trailing newline; two-space indentation.
+
+The dump of a parsed model, re-parsed, yields the same model; re-serialized,
+it yields identical text: _dump_ ∘ _load_ ∘ _dump_ is a textual fixed point
+(<<canonical-form,11>>).
+
+[[parg-diagnostics]]
+=== Diagnostics and source spans
+
+Every PARG parse error and warning carries a structured diagnostic with a
+code (<<diagnostics-annex,Annex B>>), a message, and a source span (file,
+line, column, byte offset). The profile diagnostics are `PRFL-001` to
+`PRFL-012`. Diagnostics are stable identifiers so the conformance suite and
+allowlists can cite them. Foreign-profile nodes are preserved with their
+spans even when the parser does not interpret them.
+
+[[parg-foreign]]
+=== Foreign profile sub-grammars
+
+A foreign profile may declare its own classes and value types. The PARG
+parser MUST NOT interpret their semantics: it parses them through LML core
+and preserves them as typed foreign-profile nodes (instance name, qualified
+type, attribute tree, spans, source order). A foreign expression or value
+type that is not understood is preserved as an opaque value with its source
+text and span. Execution is delegated to the foreign evaluator or refused
+(`PRFL-009`, <<foreign-profiles,13.3>>).

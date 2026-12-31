@@ -1,27 +1,47 @@
 [[serialization]]
 == Serialization
 
+In the canonical LML profile (MN 115), serialization is canonical LutaML
+Model Language: a canonical Primmel model text is a canonical LML profile
+document (`.lml`) carrying `lml "1.0"`, `require "primmel/1.0"`, and the
+reserved `primmel` namespace; Primmel-greater constructs are `primmel::`
+profile instances; the package manifest is a canonical LML
+`primmel::Package` instance in `package.primmel`; wire mappings and
+string formats are LML core `mapping` and `string_format` declarations;
+canonical form and round-trip fixed point are specified in MN 115 clause 11.
+This clause gives the legacy-surface file types and serialization rules; the
+legacy `.prl`/`.mmel` surface is read through the compatibility reader during
+the owner-approved migration window and mapped by the MN 115 migration lens.
+
 [[serialization-file-types]]
 === File types
 
-A Primmel model text is a UTF-8 file with the extension `.prl`. The
-extension `.mmel` is the legacy spelling; a conforming tool accepts both
-everywhere a file extension matters, and prefers `.prl` when both exist
-(<<include-directive,16.2>>). A mapping file is a JSON text with the
-extension `.prm` (<<prm-format,16.4>>). A package is a directory
-(<<package-layout,16.3>>).
+On the legacy surface, a Primmel model text is a UTF-8 file with the
+extension `.prl`. The extension `.mmel` is the legacy spelling; a conforming
+tool accepts both everywhere a file extension matters, and prefers `.prl`
+when both exist (<<include-directive,16.2>>). In the canonical LML profile
+the model text extension is `.lml` and the canonical form is the profile
+document of MN 115 clause 10. A mapping file is a JSON text with the
+extension `.prm` (<<prm-format,16.4>>); its canonical LML form is a
+`primmel::ModelMapping` document (MN 115 clause 10.5). A package is a
+directory (<<package-layout,16.3>>); its canonical layout is MN 115 clause
+10.1.
 
 [[include-directive]]
 === The include directive
 
-A model text may be split across files with the include directive:
+On the legacy surface a model text may be split across files with the
+include directive:
 
 [source,prl]
 ----
 include "parts/load-cell"
 ----
 
-The directive is resolved by a preprocessor before tokenization, so the
+In canonical LML the directive is the LML `require "<path>"` declaration
+(`require "primmel/1.0"` is the profile requirement; `require
+"model/base.lml"` is an external file inclusion). The include directive is
+resolved by a preprocessor before tokenization, so the
 parser sees one concatenated text. The rules:
 
 . the path resolves relative to the directory of the including file;
@@ -36,7 +56,7 @@ comment recognition matches the tokenizer's, <<comments,8.2>>);
 [[package-layout]]
 === The package directory
 
-A package is one directory:
+On the legacy surface a package is one directory:
 
 [source,text]
 ----
@@ -50,6 +70,12 @@ oiml-r60/
   *.prl                    root-level content (terminology, references, notes)
   .primmel-allowlist.prl   the checker allowlist (package metadata, not content)
 ----
+
+The canonical layout is MN 115 clause 10.1: the same directory conventions
+with `.lml` canonical LML profile documents, a canonical LML
+`primmel::Package` manifest in `package.primmel`, and a canonical
+`.primmel-allowlist.lml` allowlist; the legacy layout above is read through
+the compatibility reader during the migration window.
 
 The load order is deterministic: the manifest first, then the content
 files of the five convention directories, then the root-level files, each
@@ -115,6 +141,15 @@ insertion order.
 [[canonical-form]]
 === The canonical form and the round trip
 
+The canonical form of a Primmel document is the canonical LML profile form of
+MN 115 clause 11: canonical LutaML Model Language with the `lml "1.0"`
+prologue, `require "primmel/1.0"`, the reserved `primmel` namespace, LML
+core constructs for Primmel-native data-model constructs, and `primmel::`
+profile instances for Primmel-greater constructs; no legacy keyword; the LML
+quoting, escaping, indentation, ordering, and fixed-point rules. The legacy
+canonical-form rules below apply to the compatibility surface during the
+migration window.
+
 A conforming serializer emits the canonical form: one construct per block,
 facets in the construct's canonical order, and values spelled by the
 emission rules:
@@ -143,9 +178,12 @@ round-trip gates of the reference usage fail on any drift.
 [[wire-mappings]]
 === Declared wire mappings
 
-The wire form of a class — which element, attribute, or key carries each
-attribute when the model serializes to a data format — is DECLARED, never
-implicit and never hand-coded. The `mapping` construct (LML RS 3001
+In canonical LML a wire mapping is the LML core `mapping` declaration
+(`mapping xml ClassName { ... }`, `mapping yaml ClassName { ... }`),
+unchanged from RS 3001/RS 3010; Primmel defines no additional mapping
+syntax. One mapping per class per format; the compiler lowers the LML
+mapping to the serialization profile the kernel executes (C164). The
+mapping construct (LML RS 3001
 §Serialization, RS 3010 §Mapping blocks; <<annex-a-constructs,Annex A>>)
 binds a class to its wire form per format:
 
@@ -194,7 +232,9 @@ plane). The shared word carries two jobs; the artifacts never mix.
 [[string-formats]]
 === The grammar-backed string formats
 
-A `string_format` registers a named string form for one artifact
+In canonical LML the grammar-backed string format is the LML core
+`string_format` declaration (RS 3010), unchanged. On the legacy surface a
+`string_format` registers a named string form for one artifact
 class — the grammar-backed serialization an artifact's textual
 projection uses. The format name carries the colon sigil of LML's
 registered formats; a bare name is a parse error.

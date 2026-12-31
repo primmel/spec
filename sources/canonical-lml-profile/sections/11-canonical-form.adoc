@@ -1,0 +1,125 @@
+[[canonical-form]]
+== Canonical form and round trip
+
+[[canonical-form-rules]]
+=== Canonical form
+
+The canonical form of a canonical Primmel document is the LML canonical form
+(RS 3001, section "Canonical form") applied to a document carrying the
+profile declarations:
+
+. the `lml "1.0"` prologue is the first construct;
+. `require` declarations follow, profile requires first, then document
+  requires in authored order;
+. `namespace` declarations follow: the reserved `primmel` namespace first
+  (when present), then the document's model namespace, then any others in
+  declaration order;
+. then `models` blocks (classes, enums, data types, primitives), serialization
+  mappings, string formats, views, associations, and instances, in the LML
+  canonical member order;
+. within a `models` block, classes, enums, data types, primitives,
+  associations, and nested packages follow the LML canonical order;
+  declaration order within a group is preserved;
+. profile instances (top-level `instance`/`instances` declarations) are
+  emitted in declaration order; within one `instance`, the attributes are
+  emitted in the profile class's attribute declaration order (the order of
+  Annex A), followed by any remaining attributes sorted by name;
+. attribute values are emitted by LML's value rules: a bare word
+  (`[A-Za-z0-9_]+`) is unquoted, every other string is double-quoted with
+  only `\"` and `\\` escapes; lists use `[ ... ]`, maps use `{ "key": value }`,
+  and nested instances use `instance Type { ... }`;
+. indentation is two spaces per level; one blank line separates members at
+  every level; the document ends with a single trailing newline; no comments
+  are emitted (comments are lexical trivia in LML);
+. no legacy keyword, no legacy `.prl` syntax, no legacy manifest block, and
+  no legacy `.mmel` spelling appears in a canonical document.
+
+[[canonical-form-example]]
+=== Canonical document shape
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_loadcells {
+  uri "urn:primmel:package:acme-loadcells:"
+  prefix "acme"
+}
+
+models AcmeLoadcells {
+  class LoadCell {
+    attribute serial_number, String
+    attribute e_max, Float { cardinality 1 }
+  }
+}
+
+instance "acme-loadcells" primmel::Package {
+  title = "Acme load cells"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
+}
+----
+
+(The namespace block's `uri`/`prefix` are LML namespace members, not
+attribute assignments; the example shows the LML namespace block form. The
+profile instance attributes use LML `=` assignment.)
+
+[[roundtrip]]
+=== The round-trip fixed point
+
+A conforming serializer MUST satisfy:
+
+* _load_ ∘ _dump_ is the identity on the semantic model: loading the
+  canonical serialization of a model yields the same model (same instance
+  identities, types, attribute values, references, and structured expression
+  sources);
+* _dump_ ∘ _load_ ∘ _dump_ is textually idempotent: serializing a canonical
+  document again yields byte-identical text;
+* a canonical document is a fixed point of the formatter: `primmel fmt
+  --check` reports zero diff on every canonical document in the repository;
+* a legacy document migrated by the migration lens loads to a model whose
+  canonical dump re-loads to the same model, and a second dump is
+  byte-identical (the lens is a total function on the legacy grammar and
+  preserves every construct of MN 114 Annex A);
+* expression `source` text is preserved byte-for-byte across the round trip
+  (including number precision spellings: `2.10` stays `2.10`).
+
+Canonicalization is a deterministic operation: the same model always renders
+the same text. The profile manifest (`primmel::Profile`) and the profile
+model (`primmel/1.0`) are themselves canonical documents and obey the same
+fixed point.
+
+[[provenance-spans]]
+=== Source provenance and spans
+
+A conforming parser retains, on every parsed node:
+
+* the source span (file, line, column, byte offsets) of the node;
+* the source text of every `primmel::Expression` (`source`) and every
+  math `formula`;
+* optional comments in the document model where the processor retains them
+  (LML canonical form does not require comment preservation).
+
+Source spans and comments are not part of canonical text unless authored as
+data; they are metadata for diagnostics, migration reports, and tooling.
+The migration lens records for each migrated element the origin file, line,
+column, and the legacy keyword, in the migration report; a canonical document
+MAY carry `SOURCE_SPAN` data through the `span` attribute of profile values.
+
+=== Model identity across surfaces
+
+The legacy surface and the canonical profile are two syntactic surfaces of
+one model. For every legacy document, the migration lens produces a canonical
+document; the semantic model loaded from the legacy document is isomorphic
+to the semantic model loaded from the canonical document (same construct
+set, identity, attributes, references, and expressions). The canonical form
+is the interchange form; the legacy form is a compatibility input during the
+migration window only.

@@ -1,8 +1,30 @@
-package {
-  id acme-composite
-  title "Acme composite — the fictional v3 demonstration (the composition)"
-  version "2026.1"
-  language v3.4
-  uses { acme-base }
-  requires { acme-base }
+// The composing package: the requirement binds the used package's
+// declaration across the uses edge — the three-part scoped reference.
+// Canonical LML profile manifest (MN 115 clause 10).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_composite {
+  uri "urn:primmel:package:acme-composite:"
+  prefix "acme-composite"
+}
+
+instance "acme-composite" primmel::Package {
+  title = "Acme composite — the fictional v3 demonstration (the composition)"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
+  uses = [
+    instance primmel::Use {
+      id = "acme-base"
+    }
+  ]
+  requires = [ "acme-base" ]
 }

@@ -20,6 +20,7 @@ programme, and an audit target.
 |===
 |Part |Covers
 |link:language-v3/[Language specification (v3)] |The current language edition: subjects (IS/HAS/DOES), requirements and conformance, packages, serialization, the conformance clauses, the checker rule catalog
+|link:canonical-lml-profile/[Canonical LML profile] |Primmel as a canonical LutaML Model Language (LML) profile (MN 115): the construct-by-construct mapping, the `primmel/1.0` profile model and manifest, structured expressions/limits/checks/quants, the PARG contract, canonical form, migration, foreign-profile preservation
 |link:spec/[Specification] |Core language reference: identifiers, file types, syntax, formal grammar (the v2 edition, MN 113)
 |link:data-model/[Data model] |Classes, enumerations, data registries, field types, cardinality
 |link:process-model/[Process model] |Processes, events, gateways, subprocesses, approvals
@@ -40,8 +41,11 @@ programme, and an audit target.
 == Examples
 
 The `examples/` directory in the source repository holds fictional, anonymised
-Primmel artifacts that demonstrate each language primitive. The reading order
-and per-example explanations are in `examples/README.adoc`.
+Primmel artifacts that demonstrate each language primitive. The current
+teaching packages (`examples/v3-*`) are canonical LML profile documents
+(`.lml`) and canonical LML `primmel::Package` manifests; the `.mmel`
+artifacts are the legacy MMEL 0.1 generation retained for the v2 bridge.
+The reading order and per-example explanations are in `examples/README.adoc`.
 
 * link:https://github.com/primmel/spec/tree/main/examples/[Browse `examples/` in source]
 * link:https://github.com/primmel/spec/blob/main/examples/README.adoc[Examples walkthrough]

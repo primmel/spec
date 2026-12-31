@@ -46,6 +46,13 @@ layer-owned-namespace guard) ships in the reference toolchain at
 `@primmel/primmel` 1.10.0; the conformance suite at version 3.3.0 pins
 its error leg (clause PKG-06).
 
+The canonical LML profile edition (MN 115) adds the profile rule family
+C195–C204 and the profile diagnostics `PRFL-001` to `PRFL-012`, specified in
+MN 115 Annex B. Those rules are not part of the C1–C194 registry published
+by this annex until the toolchain registry registers them
+(primmel/primmel-ts#324–#327); the canonical profile checker rule statements
+are normative in MN 115 Annex B.
+
 === base
 
 the package's own declaration integrity — every name a declaration uses resolves in the package's registries, every shape is well-formed, and recorded debt stays honest

@@ -1,0 +1,233 @@
+[[profile-architecture]]
+== Profile architecture
+
+[[lml-core-unchanged]]
+=== The LML core grammar is unchanged
+
+The LML core grammar (RS 3001 and RS 3010) is the canonical interchange
+grammar. Primmel adds no keyword, token, or syntactic form to it. Every
+canonical Primmel document is a valid canonical LML document: it uses the
+`lml` prologue, `require`, `namespace`, `models`, `package`, `class`, `enum`,
+`data_type`, `primitive`, `attribute`, `mapping`, `string_format`, `view`,
+`association`, `instance`, `instances`, `include`, and value forms that LML
+already defines.
+
+Consequences, all normative:
+
+. A conforming Primmel processor MUST NOT extend the LML lexer or grammar
+  with Primmel-specific keywords.
+. A conforming Primmel processor MUST accept any canonical LML document whose
+  declarations are within the LML grammar and the required profile models.
+. The profile vocabulary is data: it is declared in LML by the profile model
+  and instantiated with LML `instance` declarations. Adding a Primmel
+  construct is a profile-model change, never an LML grammar change.
+
+[[reserved-namespace]]
+=== The reserved namespace
+
+The profile model declares its classes, enums, and data types in the
+reserved namespace:
+
+[source,lml]
+----
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+----
+
+The namespace name `primmel`, the URI `urn:primmel:vocab:`, and the prefix
+`primmel` are reserved to Primmel. The URI is the base IRI of every profile
+class: `primmel::Requirement` has the IRI
+`urn:primmel:vocab:Requirement`; `primmel::Limit` has
+`urn:primmel:vocab:Limit`. The namespace MUST NOT be redefined with a
+different URI or prefix in a profile document; a conflicting declaration is
+the diagnostic `PRFL-002` (<<digest,13.4>>).
+
+A document's own model namespace (for its LML classes) is a separate
+declaration in the ordinary LML form. For example:
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme-loadcells {
+  uri "urn:primmel:package:acme-loadcells:"
+  prefix "acme"
+}
+----
+
+[[profile-model-and-version]]
+=== The profile model and the profile version
+
+The `primmel/1.0` profile model is a canonical LML model package. Its
+declarations are summarized normatively in Annex A. It declares:
+
+* the profile classes, enums, and data types of every Primmel-greater
+  construct (clause <<construct-mapping,7>> and <<profile-model-annex,Annex A>>);
+* the supporting classes `Profile`, `ConstructDescriptor`, `Evaluator`,
+  `CapabilityDescriptor`, `Ref`, `SourceSpan`, `Expression`, `ExprNode`,
+  `Quantity`, `QuantitySpec`, `Limit`, `Check`, `Calculation`, `MathBlock`,
+  and their attribute types;
+* the `primmel::Profile` manifest instance's class.
+
+The profile version is the identifier `primmel/1.0`. It is carried by the
+`require` declaration in every profile document and by the `name` and
+`version` attributes of the profile manifest. A document declares the
+profile it requires:
+
+[source,lml]
+----
+require "primmel/1.0"
+----
+
+The `require` target is a profile identifier of the form `<name>/<version>`.
+It resolves through the profile registry/locator to the profile model
+package for that name and version and to its `primmel::Profile` manifest
+instance. A requirement that does not resolve is the diagnostic `PRFL-003`;
+a requirement naming a different profile version resolves only when that
+version is available, and the parser MUST NOT silently substitute another
+version. The profile version, the profile model package, the PARG grammar
+artifact, the conformance corpus, and the toolchain release co-release as
+one unit under the change-level rule of MN 114 (C163); no release version
+number is fixed by this document.
+
+[[profile-document]]
+=== The canonical profile document
+
+A *profile document* is a canonical LML document satisfying all of the
+following:
+
+. its first construct is the `lml "1.0"` prologue (the LML language version
+  it speaks);
+. it carries a `require "primmel/1.0"` (or another resolved profile version)
+  declaration;
+. it declares the reserved `primmel` namespace exactly as
+  `namespace primmel { uri "urn:primmel:vocab:" prefix "primmel" }`;
+. it optionally declares its own model namespace and its LML-native
+  declarations: `models` with `class`, `enum`, `data_type`, `primitive`,
+  `attribute`, `mapping`, `string_format`, `association`, and LML `view`;
+. every non-LML top-level declaration is an LML `instance` (or an entry of an
+  `instances` collection) whose type is a class of a required profile —
+  `primmel::<Class>` for the Primmel profile, or `<foreign-prefix>::<Class>`
+  for a foreign profile;
+. it contains no legacy-surface top-level keyword (`requirement`, `process`,
+  `subject`, `form`, `verdict`, `package { ... }` manifest block, and the
+  rest of MN 114 Annex A) outside the profile model. A legacy keyword at the
+  top level of a canonical document is the diagnostic `PRFL-004`.
+
+The only top-level forms a profile document admits are therefore:
+
+[source,ebnf]
+----
+ProfileDocument ::= LmlPrologue { RequireDecl } { NamespaceDecl }
+                    { LmlDeclaration | ProfileInstance }
+LmlDeclaration  ::= ModelsBlock | PackageDecl | ClassDecl | EnumDecl
+                  | DataTypeDecl | PrimitiveDecl | AssociationDecl
+                  | MappingDecl | StringFormatDecl | ViewDecl
+                  | InstanceDecl | InstancesBlock | IncludeDecl
+ProfileInstance ::= 'instance' QuotedName QualifiedType InstanceBody
+                  | QualifiedType QuotedName InstanceBody
+                  | 'instances' [ Name ] '{' { ProfileInstance } '}'
+QualifiedType   ::= ( 'primmel' | ProfilePrefix ) '::' ClassName
+----
+
+The profile instance form is the LML `instance` construct (RS 3001,
+"Instance representation"). The profile class supplies the attributes; the
+instance supplies the values. A parser MUST reject a profile instance whose
+class is not declared by a required profile model (`PRFL-005`), and MUST
+reject an attribute of a profile instance that the profile class does not
+declare (`PRFL-006`), except where the profile class declares an open
+extension attribute (the `extensions` attribute of `primmel::Extension`).
+
+[[lml-native-boundary]]
+=== What stays LML-native
+
+The following Primmel constructs are carried by LML core constructs and MUST
+be emitted as such, not as profile instances:
+
+[cols="1,2", options="header"]
+|===
+|Primmel native construct |LML core carrier
+
+|`class` |`class <Name> { attribute ... }` inside `models`
+|`enum` |`enum <Name> { value ... }`
+|`data_type` / primitives |`data_type <Name> { ... }`, `primitive <Name>`
+|attributes / datums |`attribute <name>, <Type> { cardinality ... default ... }` (with a `primmel::Datum` facet instance where the datum carries Primmel facets)
+|`instance` |`instance "<id>" <Type> { ... }` / `instances { ... }`
+|`association` |`association <Name> { ... }`
+|`namespace` |`namespace <Name> { uri "..." prefix "..." }`
+|wire mappings |`mapping <format> <Class> { ... }`
+|`string_format` |`string_format :<name> { artifact "..." root "..." }`
+|`models` |`models <Name> { ... }`
+|includes / requires |`require "..."` at document top level
+|`view_profile` / views |`view <Name> { show ... hide ... }` plus a `primmel::ViewProfile` descriptor for roles and subject projection
+|===
+
+The complete mapping of all constructs is normative in clause
+<<construct-mapping,7>>.
+
+[[evaluator-boundary]]
+=== The boundary between LML data and Primmel semantics
+
+LML is a data-modelling and interchange language. It carries data; it does
+not evaluate expressions, normalize quantities, execute checks, recompute
+verdicts, record evidence, or run twins. Those are Primmel executable
+semantics, and the Primmel evaluator named in the profile manifest's
+`evaluator` attribute is their authority.
+
+The boundary is expressed by the profile model:
+
+. expressions are structured `primmel::Expression` values carrying the
+  dialect, the verbatim source text, the structured expression tree
+  (`primmel::ExprNode`), and the source span;
+. limits, checks, calculations, verdicts, acceptance decisions, quantities,
+  and units are structured profile instances whose attributes are data
+  (values, references, operator enums, quantity kind and unit references);
+. the profile model declares no evaluation rule and LML evaluates nothing: a
+  generic LML tool can parse, validate structurally, preserve, and
+  round-trip the profile data without understanding a single Primmel
+  semantic;
+. the PARG grammar of the profile accepts the expression sub-grammar only in
+  the values of `primmel::Expression` (and its `ExprNode` tree), never as
+  top-level syntax (<<parg-contract,9>>);
+. a Primmel evaluator reads the structured profile data and computes. Two
+  evaluators that agree on the profile model read the same data; the
+  profile version and evaluator version are recorded so the semantics are
+  addressable.
+
+The evaluator descriptor in the profile manifest names the evaluator and its
+capabilities:
+
+[source,lml]
+----
+evaluator = instance primmel::Evaluator {
+  name = "primmel-ts"
+  role = "semantic-evaluator"
+  capabilities = [
+    "expression.evaluate"
+    "quantity.normalize"
+    "check.evaluate"
+    "verdict.recompute"
+    "evidence.record"
+    "twin.runtime"
+    "sst.runtime"
+  ]
+  foreign = "delegate-or-refuse"
+}
+----
+
+`name` names the implementation (for example `primmel-ts`); `role` is
+`semantic-evaluator`; `capabilities` is the closed list of semantic
+capabilities this profile version defines; `foreign` is the fixed value
+`delegate-or-refuse` (<<foreign-profiles,13.3>>). A conforming evaluator
+MUST implement every capability required by the profile version it claims to
+implement; an evaluator that implements a subset MUST declare the subset and
+refuse the capabilities it lacks (`PRFL-007`).

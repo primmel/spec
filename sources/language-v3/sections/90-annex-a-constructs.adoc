@@ -33,6 +33,16 @@ v2 construct
 (<<annex-d-lineage,Annex D>>), v3.1 changes no v3 construct, and v3.2
 changes no v3.1 construct.
 
+In the canonical LML profile edition (MN 115, _Primmel as a Canonical LML
+Profile_), this annex is the legacy construct keyword registry: the
+construct-by-construct canonical LML mapping of every keyword below (LML
+native carrier or `primmel::` profile class in `urn:primmel:vocab:`) is
+normative in MN 115 clause 7, and the profile class catalogue is MN 115
+Annex A. The keyword column names the legacy surface construct, not
+canonical LML syntax: a canonical document never uses these keywords at the
+top level (MN 115 `PRFL-004`). The registry rows below remain the parser
+parity surface for the legacy compatibility reader.
+
 === Special declarations
 
 [cols="1,2,3"]

@@ -1,7 +1,26 @@
-package {
-  id acme-base
-  title "Acme base — the fictional v3 demonstration (the used package)"
-  version "2026.1"
-  language v3.4
-  provides { acme-base tolerance-register }
+// The used package: the tolerance register the composite binds across
+// the uses edge. Every name is invented.
+// Canonical LML profile document: the model head is a `primmel::Package`
+// instance (MN 115 clause 10).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_base {
+  uri "urn:primmel:package:acme-base:"
+  prefix "acme-base"
+}
+
+instance "acme-base" primmel::Package {
+  title = "Acme base — the fictional v3 demonstration (the used package)"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
+  provides = [ "acme-base", "tolerance-register" ]
 }

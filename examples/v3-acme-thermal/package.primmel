@@ -1,6 +1,24 @@
-package {
-  id acme-thermal
-  title "Acme thermal chamber — the fictional v3 demonstration (the GUM plane)"
-  version "2026.1"
-  language v3.4
+// The fictional demonstration: the GUM plane and the operational state
+// machine. Every name is invented.
+// Canonical LML profile manifest (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_thermal {
+  uri "urn:primmel:package:acme-thermal:"
+  prefix "acme-thermal"
+}
+
+instance "acme-thermal" primmel::Package {
+  title = "Acme thermal chamber — the fictional v3 demonstration (the GUM plane)"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
 }

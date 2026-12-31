@@ -1,0 +1,96 @@
+[[diagnostics-annex]]
+== Annex B (normative): Profile diagnostics and checker rules
+
+[[profile-diagnostics]]
+=== Profile diagnostics
+
+The profile diagnostics are the stable identifiers of the canonical LML
+profile layer. They are produced by a conforming PARG parser, serializer, or
+checker and carry a source span.
+
+[cols="1,2,3", options="header"]
+|===
+|Code |Name |Statement
+
+|`PRFL-001` |`unknown-profile-class` |A profile instance names a class that is not declared by a required profile model and is not a preserved foreign-profile class.
+|`PRFL-002` |`reserved-namespace-conflict` |The reserved namespace `primmel` is declared with a URI other than `urn:primmel:vocab:` or a prefix other than `primmel`; or another profile claims `urn:primmel:vocab:`.
+|`PRFL-003` |`profile-version-unresolved` |A `require "<name>/<version>"` cannot be resolved to a profile model package and manifest; a version is never silently substituted.
+|`PRFL-004` |`legacy-keyword-in-canonical` |A legacy-surface top-level keyword (MN 114 Annex A) appears in a manifestly canonical document (one carrying the profile prologue), or a document mixes canonical and legacy top-level forms.
+|`PRFL-005` |`profile-class-undeclared` |A profile instance's class is not declared by the profile model (strict mode); lenient mode preserves a qualified foreign class only.
+|`PRFL-006` |`profile-attribute-undeclared` |An attribute assigned in a profile instance is not declared by the profile class and is not an open extension attribute.
+|`PRFL-007` |`evaluator-capability-unsupported` |An evaluator does not implement a capability the profile/manifest marks required, or its declared capability list is incomplete.
+|`PRFL-008` |`legacy-surface-retired` |After the owner-approved migration window, a legacy-surface document is rejected instead of being read.
+|`PRFL-009` |`foreign-profile-not-executable` |Execution of a foreign-profile capability is refused because no foreign evaluator is available; data is still preserved.
+|`PRFL-010` |`expression-structure-mismatch` |A `primmel::Expression`'s `body` is not structurally consistent with its `source` and `dialect`, or its `dialect` is not in the closed `ExpressionDialect` enum.
+|`PRFL-011` |`canonical-roundtrip-drift` |A dump/load round trip is not a textual fixed point: re-serializing the canonical form yields different text.
+|`PRFL-012` |`profile-manifest-malformed` |The `primmel::Profile` manifest is missing a required attribute, declares an inconsistent name/version/namespace/uri, or lacks a `ConstructDescriptor` for a construct of clause <<construct-mapping,7>>.
+|===
+
+[[profile-rule-catalog]]
+=== Canonical profile checker rules
+
+The canonical profile checker rules extend the MN 114 Annex B rule catalog.
+They are introduced by this edition and become operative when the reference
+toolchain and the conformance suite register them in their respective
+registries (primmel/primmel-ts#324, #325, #326, #327); a toolchain that has
+not registered a rule MUST report it as unimplemented, never claim it passes.
+
+[cols="1,3,1,1", options="header"]
+|===
+|Rule |Name |Level |Default severity
+
+|C195 |`profile-manifest-wellformed` |normal |error
+|C196 |`profile-version-resolves` |normal |error
+|C197 |`profile-class-declared` |normal |error
+|C198 |`profile-attribute-typed` |normal |error
+|C199 |`profile-foreign-preserved` |normal |error
+|C200 |`profile-reference-resolves` |normal |error
+|C201 |`canonical-roundtrip-fixed-point` |normal |error
+|C202 |`legacy-migration-complete` |normal |error
+|C203 |`expression-structured` |normal |error
+|C204 |`quantity-structured` |normal |error
+|===
+
+The rule statements:
+
+* **C195**: the `primmel::Profile` manifest carries `name`, `version`,
+  `namespace`, `prefix`, `uri`, `lml`, `evaluator`, `requires`, and
+  `constructs`; every construct row of clause <<construct-mapping,7>> has a
+  descriptor; enum values of the manifest are in their closed vocabularies.
+* **C196**: every `require "<profile>/<version>"` resolves to the profile
+  model package and its manifest with matching name and version; no silent
+  substitution; `primmel/1.0` resolves for this edition.
+* **C197**: every profile instance type is declared by a required profile
+  model; foreign-profile classes are preserved (not reported as undeclared)
+  when the foreign profile is required; a class in no required profile is
+  `PRFL-001`/`PRFL-005`.
+* **C198**: every attribute assignment in a profile instance is declared by
+  its profile class with the declared type and cardinality; required
+  attributes are present; enum-valued attributes use declared enum values.
+* **C199**: round-tripping a document carrying foreign-profile instances
+  preserves every foreign instance, attribute, value, reference, and
+  namespace declaration losslessly (semantic tree equality and canonical
+  foreign text equality).
+* **C200**: every `primmel::Ref.target`, `ArgBinding.source`, `targets`
+  entry, and other reference string resolves under the MN 114 name grammar
+  and the composed closure; unresolved references are errors, not silent
+  strings.
+* **C201**: `dump` ∘ `load` ∘ `dump` is textually idempotent and `load` ∘
+  `dump` preserves the semantic model, including verbatim expression
+  `source` and quantity literal precision.
+* **C202**: a legacy package migrated by the migration lens maps every
+  construct and facet losslessly; the migrated package's semantic model
+  equals the legacy package's semantic model (modulo source spans and
+  profile metadata), and no construct is dropped.
+* **C203**: every `primmel::Expression` has a closed `dialect` and a
+  verbatim `source`; where `body` is present it matches a parse of `source`
+  in `dialect`; `span` is well-formed; unknown expression extensions are
+  preserved, never dropped.
+* **C204**: every quantity value or quantity-typed attribute is represented
+  as `primmel::Quantity`/`primmel::QuantitySpec`/`QuantityRegister` data;
+  exact decimal literal spellings are preserved; unit and quantity-kind
+  references resolve (C32, C33, C114, C115, C118, C167, C177); no bare
+  quantity value and no prose arithmetic appears.
+
+The MN 114 rule catalog (C1 to C194) remains normative and applies to the
+canonical model after the migration lens; the profile rules are additive.

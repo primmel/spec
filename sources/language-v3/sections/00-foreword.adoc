@@ -106,3 +106,23 @@ catalog of Annex B reproduces the machine-readable registry that
 reviewer can verify either annex against the toolchain source within one
 command. Content that is planned but not implemented is marked *roadmap*
 with its tracking reference and makes no normative claim.
+
+Revision note (2027-01-01). This revision aligns the language specification
+with the canonical LML profile edition (MN 115, *Primmel as a Canonical LML
+Profile*, the companion part of this specification suite; primmel/spec#107).
+Primmel is a canonical LutaML Model Language (LML) profile: the LML core
+grammar is unchanged, Primmel-native data-model constructs remain canonical
+LML, and Primmel-greater constructs are `primmel:` canonical LML profile
+classes, instances, attributes, and references in the reserved namespace
+`urn:primmel:vocab:` (prefix `primmel`), declared by the `primmel/1.0`
+profile model. Expressions, limits, checks, calculations, and quantities are
+structured profile data; Primmel remains the semantic evaluator. The
+canonical interchange form of a Primmel document is a canonical LML profile
+document (`.lml`); the legacy `.prl`/`.mmel` surface is read through the
+compatibility reader during the owner-approved migration window only. The
+construct-by-construct mapping, the profile manifest, the PARG contract, the
+canonical form, the migration rules, and the foreign-profile preservation
+rules are normative in MN 115. The toolchain and corpus migration is tracked
+in primmel/primmel-ts#324, #325, #326, and #327 and is *roadmap* in this
+edition; the language clauses updated here state the target contract those
+issues implement.

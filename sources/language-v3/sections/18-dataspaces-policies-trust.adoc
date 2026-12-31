@@ -1,6 +1,13 @@
 [[dataspaces-policies-trust]]
 == Dataspaces, policies, trust, and correspondence
 
+In the canonical LML profile (MN 115), this clause's constructs are profile
+instances: `primmel::Dataspace`, `primmel::Policy` (with
+`primmel::PolicyRule` and `primmel::Expression` constraints),
+`primmel::TrustRef`, and `primmel::Correspondence`. The legacy syntax of
+this clause is the compatibility input for the migration lens (MN 115 clause
+7).
+
 [[dataspace-layer]]
 === The layer this clause adds
 

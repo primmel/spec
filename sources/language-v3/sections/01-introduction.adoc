@@ -65,3 +65,39 @@ its Recommendation models (R 60, R 91, R 129, R 144) and scheme framework as
 Primmel v3 packages and runs its certification workflows from them. The
 language itself is program-agnostic: nothing in this document is specific to
 one standards program.
+
+=== Primmel as a canonical LML profile
+
+This edition specifies Primmel as a *canonical LML profile* (the companion
+part MN 115, _Primmel as a Canonical LML Profile_):
+
+* the LML core grammar is unchanged; Primmel adds no language-specific
+  keyword to LML;
+* Primmel-native data-model constructs (`class`, `enum`, data types,
+  attributes/datums, instances, associations, namespaces, wire mappings,
+  string formats, models, includes/requires, views) are canonical LML;
+* Primmel-greater constructs (subjects/aspects/promises, requirements,
+  limits, checks, invariants, constraints, conformance tests, processes,
+  steps, gateways, state machines, forms, verdicts, evidence/registries,
+  terms/notes/figures/tables, passports, packages/editions/composition/maps,
+  fragments/`.prd`, workspaces, and the platform-module registers) are
+  versioned `primmel:` canonical LML profile classes, instances, attributes,
+  and references in the reserved namespace `urn:primmel:vocab:` (prefix
+  `primmel`), instantiating standard LML constructs only;
+* expressions, limits, checks, calculations, and quantities/units are
+  structured profile data (`primmel::Expression`, `primmel::Limit`,
+  `primmel::Check`, `primmel::Calculation`, `primmel::Quantity`), not opaque
+  bespoke syntax; Primmel remains the semantic evaluator;
+* the canonical interchange form of a Primmel document is a canonical LML
+  document carrying `lml "1.0"`, `require "primmel/1.0"`, and the `primmel`
+  namespace declaration; the package manifest is a canonical LML
+  `primmel::Package` instance;
+* a legacy `.prl`/`.mmel` package is read through the compatibility reader
+  and migrated by the deterministic migration lens during the owner-approved
+  migration window;
+* foreign profiles (`selm:`, `selagraph:`, others) are preserved losslessly
+  and are delegated or refused with diagnostics.
+
+Where this document and MN 115 overlap on the canonical LML interchange, the
+mapping, the profile manifest, the PARG contract, the canonical form, the
+migration rules, and the foreign-profile rules, MN 115 governs.

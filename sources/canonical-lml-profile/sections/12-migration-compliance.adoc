@@ -1,0 +1,132 @@
+[[migration]]
+== Migration and compatibility
+
+[[migration-principle]]
+=== Compatibility principle
+
+The canonical LML profile is the interchange form of Primmel. The legacy
+surface (`.prl`, `.mmel`, `.primmel`, and the bespoke keywords of MN 114
+Annex A) is a compatibility input during an owner-approved migration window.
+The window's start date, end date, and the version numbers released at each
+step are owner decisions; this document fixes no date and no version.
+
+During the migration window:
+
+* a conforming tool MUST read legacy-surface packages through the
+  compatibility reader and MUST NOT reject them solely for being legacy;
+* a conforming tool MUST emit canonical LML (never legacy syntax) on dump,
+  format, migration, and save-back;
+* a canonical document MUST NOT contain legacy top-level keywords; a legacy
+  keyword in a canonical document is `PRFL-004`;
+* after the owner closes the migration window, the legacy reader is removed
+  and a legacy document is rejected with `PRFL-008` (legacy-surface-retired).
+
+[[migration-lens]]
+=== The migration lens
+
+The migration lens is the deterministic, total mapping from a legacy-surface
+document to a canonical LML profile document. It is defined by
+
+* the construct mapping of clause <<construct-mapping,7>> (every legacy
+  construct keyword to its canonical LML carrier, LML-native or `primmel::`
+  profile class);
+* the facet mapping of clause <<facet-mapping>> (expressions, limits,
+  checks, calculations, quantities, references, multilinguality);
+* the manifest mapping of clause <<manifest-mapping>>;
+* the file-type mapping of clause <<file-types-canonical>>;
+* the canonical form of clause <<canonical-form,11>>.
+
+The lens is applied in this order:
+
+. **Package head.** The legacy `package { ... }` manifest (or `root`,
+  `version`, `metadata` declarations) becomes a canonical LML manifest
+  document declaring `instance "<id>" primmel::Package { ... }`, with
+  `profile = "primmel/1.0"`, `language = "1.0"`, and the mapped attributes
+  of <<manifest-mapping>>.
+. **Profile prologue.** Every content document receives the canonical
+  prologue: `lml "1.0"`, `require "primmel/1.0"`, and the reserved
+  `namespace primmel { uri "urn:primmel:vocab:" prefix "primmel" }`.
+. **Model namespace and LML-native declarations.** Top-level legacy `class`
+  (with the `#data` suffix), `enum`, and data types become LML `class`,
+  `enum`, and `data_type` declarations inside a `models <Model>` block; the
+  `#data` marker becomes a `primmel::DataClass` marker instance; legacy
+  `attribute_definition`/`datum` declarations become LML `attribute`
+  declarations with `primmel::Datum`/`primmel::AttributeDefinition` facet
+  instances; legacy `instance` declarations become LML `instance`
+  declarations; `namespace` blocks become LML `namespace` blocks; `mapping`
+  and `string_format` become LML `mapping` and `string_format`; `view`
+  profiles become LML `view` plus `primmel::ViewProfile`; the `include`
+  directive becomes LML `require`.
+. **Legacy top-level constructs.** Each remaining top-level construct
+  keyword becomes `instance "<id>" primmel::<Class> { ... }` with the
+  attributes of its profile class, nested structures becoming nested
+  `primmel::` instances, expressions becoming `primmel::Expression`,
+  quantities becoming `primmel::Quantity`/`primmel::QuantitySpec`, and
+  references becoming `primmel::Ref`/`primmel::Correspondence`/`primmel::TrustRef`.
+. **Canonicalization and validation.** The resulting documents are
+  canonicalized (<<canonical-form,11>>), the profile manifest is checked,
+  and the round-trip fixed point is verified (`load`∘`dump` identity,
+  `dump` idempotence).
+. **Artifacts.** Legacy `.prm` mapping files become `primmel::ModelMapping`
+  documents; `.prd` source extracts become `primmel::SourceFragment`
+  documents; `.pws/` workspaces become `primmel::Workspace` documents;
+  `.primmel-allowlist.prl` becomes a canonical `primmel::Allowlist` document;
+  `.primmel/locators.prl` becomes a `primmel::Locator` document.
+
+The lens preserves source provenance: the migration report records for every
+migrated element its original file, line, column, and legacy keyword; the
+migrated model retains source spans. No semantic construct of MN 114 Annex A
+is dropped; a construct with no canonical carrier is a defect of this
+specification (and the mapping table is the completeness check).
+
+[[migration-compatibility-rules]]
+=== Compatibility rules
+
+During the migration window, a conforming tool MUST:
+
+* accept the legacy extensions `.prl` and `.mmel` everywhere a `.lml` file
+  is accepted, and the legacy `include` directive;
+* accept the legacy manifest block in `package.primmel` and the legacy
+  `.prm` JSON, `.prd` payloads, `.pws/` directories, and
+  `.primmel-allowlist.prl`;
+* read the legacy alias spellings (`variable`/`measurement`,
+  `canvas`/`subprocess`, `view`/`view_profile`, the event aliases, `alt`,
+  `name`/`label`, `base_urn`/`baseUrn`) as their canonical construct;
+* emit canonical LML only;
+* report deprecation warnings on legacy spellings (MN 114 C154 ladder), never
+  silently rewrite a legacy document in place without a dump step;
+* reject a mixed package that mixes legacy top-level keywords into a
+  document already carrying a canonical profile prologue (`PRFL-004`),
+  naming the file and span.
+
+A legacy `.prl` package and its migrated canonical LML package MUST yield the
+same semantic model under the checker (same rule findings modulo the migrated
+spans and the profile rules). The migration is verified by the conformance
+suite's migration fixtures (`migration/` in primmel-ts): one fixture per
+construct of Annex A, a mixed-profile fixture, a manifest fixture, and a
+round-trip-fixed-point fixture.
+
+[[migration-report]]
+=== Migration report
+
+A migration produces a machine-readable report (toolchain surface; JSON):
+counts of migrated constructs by legacy keyword and canonical carrier, the
+files renamed (`.prl`/`.mmel` → `.lml`), any construct not mapped
+(unexpected; should be zero), source spans of migrated elements, and owner
+decisions left open (release versions, deprecation window dates). A
+migration that cannot map a construct losslessly MUST fail with a diagnostic
+naming the construct and span, never silently drop it.
+
+[[migration-deferred]]
+=== Deferred and owner decisions
+
+The following are explicitly owner decisions and are not fixed by this
+edition:
+
+* the release version numbers of the profile model, the PARG artifact, the
+  checker, and the toolchain;
+* the edition number of the specification and of this companion;
+* the start and end dates of the legacy-reader migration window;
+* the retirement date of the legacy `.prl`/`.mmel` surface and the
+  deprecation window for the `/1` profile version when a later profile
+  version supersedes it.

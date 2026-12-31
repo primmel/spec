@@ -1,0 +1,117 @@
+[[terms-and-definitions]]
+== Terms and definitions
+
+For the purposes of this document, the following terms and definitions
+apply.
+
+[[term-canonical-lml]]
+=== canonical LML
+the LutaML Model Language in its canonical form (RS 3001, section
+"Canonical form"; RS 3010): an optional `lml "1.0"` prologue, `require`
+declarations, `namespace` declarations, `models` and `package` blocks with
+classes, enums, data types and primitives, serialization mappings, views,
+associations, and instances. Canonical LML is the interchange interface of
+this document.
+
+[[term-primmel-profile]]
+=== Primmel profile
+the versioned LML profile that declares the Primmel-greater constructs: the
+`primmel` profile, version `1.0` for this edition, in the reserved namespace
+`urn:primmel:vocab:` with prefix `primmel`, published as the `primmel/1.0`
+profile model and its `primmel::Profile` manifest instance.
+
+[[term-profile-model]]
+=== profile model
+the canonical LML model package that declares the profile's classes, enums,
+data types, attributes, associations, and references. The `primmel/1.0`
+profile model is normative in Annex A of this document.
+
+[[term-profile-manifest]]
+=== profile manifest
+the canonical LML instance of `primmel::Profile` declaring the profile's
+`name`, `version`, `namespace`, `uri`, `evaluator`, and `constructs`
+(<<profile-manifest,6>>).
+
+[[term-profile-document]]
+=== profile document
+a canonical LML document that carries the `lml "1.0"` prologue, the
+`require "primmel/1.0"` declaration, the `primmel` namespace declaration, and
+one or more canonical LML declarations or profile instances
+(<<profile-document,5.3>>).
+
+[[term-lml-native-construct]]
+=== LML-native construct
+a Primmel construct whose canonical carrier is an LML core construct:
+`class`, `enum`, `data_type`, `attribute`/datum, `instance`, `association`,
+`namespace`, wire `mapping`, `string_format`, `models`, `require`/`include`,
+and `view`.
+
+[[term-profile-construct]]
+=== profile construct
+a Primmel-greater construct whose canonical carrier is an instance of a
+class declared by the `primmel` profile model (a `primmel::` class), using
+only standard LML constructs (<<construct-mapping,7>>).
+
+[[term-reserved-namespace]]
+=== reserved namespace
+`urn:primmel:vocab:`, prefix `primmel`: the namespace under which the
+Primmel profile model declares every profile class, enum, and data type. The
+namespace is reserved to Primmel and MUST NOT be claimed by another model or
+profile.
+
+[[term-profile-version]]
+=== profile version
+the identifier `primmel/1.0` carried by `require "primmel/1.0"` and by the
+profile manifest's `name` and `version` attributes. This edition specifies
+profile version 1.0; the toolchain release version numbers and the edition
+number of the specification remain owner decisions.
+
+[[term-foreign-profile]]
+=== foreign profile
+any LML profile or namespace other than `primmel`, for example `selm`
+(Selagraph) or `selagraph`. A foreign profile's declarations and instances
+are preserved losslessly by a conforming Primmel tool and are delegated to
+the foreign evaluator or refused with diagnostics
+(<<foreign-profiles,13.3>>).
+
+[[term-profile-construct-descriptor]]
+=== construct descriptor
+a `primmel::ConstructDescriptor` instance in the profile manifest's
+`constructs` list: the keyword, canonical class name, kind
+(`native` or `profile`), and availability of one construct.
+
+[[term-evaluator]]
+=== evaluator
+the Primmel implementation named by the profile manifest's `evaluator`
+attribute that is the semantic authority for executing profile data:
+expression evaluation, quantity normalization, check evaluation, verdict
+recomputation, evidence recording, and the twin/SST runtime. LML carries the
+data; the evaluator executes it.
+
+[[term-legacy-surface]]
+=== legacy surface
+the pre-canonical `.prl`, `.mmel`, and `.primmel` syntax of MN 114, including
+its bespoke top-level construct keywords. A conforming canonical-LML tool
+reads the legacy surface only through the compatibility reader during the
+owner-approved migration window (<<migration,12>>).
+
+[[term-migration-lens]]
+=== migration lens
+the deterministic, total mapping from a legacy-surface package to its
+canonical LML profile package defined by <<construct-mapping,7>> and
+<<migration,12>>. The lens is lossless with respect to model semantics and
+preserves source provenance and spans.
+
+[[term-source-span]]
+=== source span
+the source location of a parsed element (file, start line and column, end
+line and column, start and end byte offsets). Source spans are retained on
+the parsed model and AST and are not emitted in canonical LML.
+
+[[term-delegate-or-refuse]]
+=== delegate or refuse
+the rule for foreign profile semantics: a Primmel tool either delegates
+execution to the profile's declared evaluator or refuses execution with a
+diagnostic naming the foreign profile and the unsupported capability. It
+never interprets foreign semantics as Primmel semantics and never drops the
+foreign data.
