@@ -1,0 +1,38 @@
+= MN 115: Primmel as a Canonical LML Profile
+:docnumber: 115
+:edition: 1
+:revdate: 2027-01-01
+:copyright-year: 2027
+:language: en
+:title-main-en: Primmel as a Canonical LML Profile
+:doctype: standard
+:status: draft
+:mn-document-class: ribose
+:mn-output-extensions: xml,html,pdf,rxl
+:local-cache-only:
+
+// Companion to MN 114 (the Primmel Language Specification, v3). This part
+// specifies the canonical LutaML Model Language (LML) profile through which
+// every Primmel package is expressed and interchanged. The profile version
+// named in this edition is `primmel/1.0`; the edition number and all release
+// version numbers of the toolchain and the language are owner decisions and
+// are not fixed by this document.
+
+include::sections/00-foreword.adoc[]
+include::sections/01-introduction.adoc[]
+include::sections/02-scope.adoc[]
+include::sections/03-normative-references.adoc[]
+include::sections/04-terms-and-definitions.adoc[]
+include::sections/05-profile-architecture.adoc[]
+include::sections/06-profile-manifest.adoc[]
+include::sections/07-construct-mapping.adoc[]
+include::sections/08-structured-profile-data.adoc[]
+include::sections/09-parg-contract.adoc[]
+include::sections/10-package-layout.adoc[]
+include::sections/11-canonical-form.adoc[]
+include::sections/12-migration-compliance.adoc[]
+include::sections/13-conformance-and-foreign-profiles.adoc[]
+include::sections/90-annex-a-profile-model.adoc[]
+include::sections/91-annex-b-diagnostics.adoc[]
+include::sections/92-annex-c-migration-examples.adoc[]
+include::sections/99-bibliography.adoc[]

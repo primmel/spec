@@ -1,6 +1,13 @@
 [[multilinguality]]
 == Multilinguality
 
+In the canonical LML profile (MN 115), alternate spellings are carried as
+`primmel::Text` profile instances (`spells`: `primmel::Spell` with `code`,
+`via`, `value`) and the term alias family as `primmel::TermAlias` instances;
+spelling codes (ISO 24229) remain string values constrained by the checker
+(C89). The legacy `text` / spell syntax of this clause is the compatibility
+input for the migration lens (MN 115 clause 7).
+
 === Spelling codes
 
 Primmel tags every human-readable string with a spelling system code

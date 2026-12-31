@@ -15,18 +15,32 @@ keywords of this specification.
 [[conformance-classes]]
 === Conformance classes
 
-This document defines five classes of conformance:
+This document defines seven classes of conformance:
 
-. a *conforming document* (a Primmel model text);
+. a *conforming document* (a Primmel model text, legacy or canonical LML
+  profile);
+. a *conforming canonical LML profile document* (MN 115);
 . a *conforming parser*;
 . a *conforming serializer*;
 . a *conforming checker*;
-. a *conforming package*.
+. a *conforming package*;
+. a *conforming canonical LML profile package* (MN 115).
 
 [[conforming-document]]
 === Conforming document
 
-A document is a conforming Primmel v3 document if and only if:
+The canonical interchange form of a Primmel document is a canonical LutaML
+Model Language (LML) profile document: canonical LML that carries
+`lml "1.0"`, `require "primmel/1.0"`, and the reserved `primmel` namespace
+(`urn:primmel:vocab:`, prefix `primmel`), and expresses Primmel-greater
+constructs as `primmel::` profile instances. The conformance requirements of
+this clause apply to the canonical form; the legacy `.prl` surface of
+<<lexical-structure,clause 8>> is a compatibility input read through the
+compatibility reader during the owner-approved migration window (MN 115
+clause 12). MN 115 governs the canonical form in full.
+
+A legacy-surface document is a conforming Primmel v3 legacy document if and
+only if:
 
 . it is a UTF-8 text whose tokenization under the lexical rules of
 <<lexical-structure,clause 8>> succeeds: every quoted string terminates,
@@ -49,6 +63,12 @@ NOTE: A conforming document may still carry checker findings
 (<<annex-b-rule-catalog,Annex B>>): dangling cross-references, coverage
 warnings, and similar semantic findings are checker matters, not document
 conformance matters.
+
+A canonical LML profile document is a conforming document if and only if it
+satisfies the conformance clause of MN 115 (clause 13): canonical LML
+lexical and syntactic form, the profile prologue and namespace, profiled
+attribute typing, structured expressions and quantities, no legacy top-level
+keywords, and a canonical form that is a fixed point.
 
 [[conforming-parser]]
 === Conforming parser
@@ -75,6 +95,16 @@ an error; in lenient parse mode (the default), MUST skip an unrecognized
 top-level keyword and continue, and MUST skip an unrecognized facet within
 a known construct together with its value, preserving the parse of the
 remainder (<<parse-modes,9.5>>);
+. when parsing canonical LML profile documents, MUST implement the PARG
+contract of MN 115 clause 9: accept canonical LML core and required profile
+classes, confine the expression sub-grammar to `primmel::Expression`
+values, reject legacy top-level keywords in canonical documents
+(`PRFL-004`), preserve foreign-profile nodes losslessly, and emit
+structured diagnostics with source spans;
+. MUST read legacy `.prl`/`.mmel` documents through the compatibility
+reader during the owner-approved migration window, and MUST NOT accept a
+legacy top-level keyword in a document carrying the canonical profile
+prologue;
 . when loading from files, MUST implement the include preprocessing of
 <<include-directive,16.2>>, including cycle detection;
 . when reading a `.prm` file, MUST accept both the `MMEL_MAP` and the
@@ -89,10 +119,15 @@ errors and issues, as the reference implementation does.
 
 A conforming serializer (a `dump` implementation):
 
-. MUST emit the canonical form of <<canonical-form,16.5>> for every model
-element it serializes, including the quoting rule (quote exactly when a
-value contains whitespace, a brace, or a quote, ends in a colon, or begins
-with a comment opener) and the escaping rule (`\"` and `\\`);
+. MUST emit the canonical LML profile form of MN 115 clause 11 for every
+model element it serializes: canonical LML with the profile prologue,
+profile instances for Primmel-greater constructs, structured expressions
+and quantities, and no legacy keyword;
+. MUST emit the canonical form of <<canonical-form,16.5>> (the legacy
+emission rules remain valid only for legacy-mode processing), including the
+quoting rule (quote exactly when a value contains whitespace, a brace, or a
+quote, ends in a colon, or begins with a comment opener) and the escaping
+rule (`\"` and `\\`);
 . MUST be a fixed point under load: for every model _m_, loading the
 serialization of _m_ and serializing again MUST yield the identical text
 (_load_ ∘ _dump_ is idempotent on the model, and _dump_ ∘ _load_ ∘ _dump_
@@ -130,9 +165,12 @@ records can cite them.
 
 A package is a conforming Primmel v3 package if and only if:
 
-. it is a directory laid out per <<package-layout,16.3>>, with a
-`package.primmel` manifest whose declared facets are those of
-<<package-manifest,9.3>>;
+. its canonical form is a directory laid out per MN 115 clause 10 (`.lml`
+profile documents and a canonical LML `primmel::Package` manifest in
+`package.primmel`) or, during the owner-approved migration window, a
+legacy-layout package (<<package-layout,16.3>>) with a `package.primmel`
+manifest whose declared facets are those of <<package-manifest,9.3>> and
+which migrates losslessly by the MN 115 migration lens;
 . every model file in it is a conforming document
 (<<conforming-document,6.3>>);
 . its manifest declares a package kind from the five kinds of

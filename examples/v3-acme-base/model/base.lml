@@ -1,0 +1,27 @@
+// The used package: the tolerance register the composite binds across
+// the uses edge. Every name is invented.
+// Canonical LML profile document (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_base {
+  uri "urn:primmel:package:acme-base:"
+  prefix "acme-base"
+}
+
+instance "tolerance" primmel::Symbol {
+  type = "number"
+  quantity_kind = "mass"
+  unit = "g"
+  origin = "declared"
+  definition {
+    The tolerance register the composite binds across the uses edge.
+  }
+}

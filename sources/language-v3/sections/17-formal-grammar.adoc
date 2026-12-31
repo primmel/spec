@@ -1,16 +1,68 @@
 [[formal-grammar]]
 == Formal grammar (EBNF)
 
-This clause states the grammar of the language at its load-bearing levels:
-the lexical structure, the top level, and the shared sub-structures that
-recur across constructs. The per-construct facet grammars are specified in
-<<subject-model,clauses 10>> to <<multilinguality,15>>, and the construct
-registry in <<annex-a-constructs,Annex A>> states every
-keyword, its aliases, and its payload shape. The grammar notation is EBNF:
-`[ x ]` is optional, `{ x }` repeats zero or more times, and `|`
-separates alternatives.
+This clause states the grammar of the Primmel language at its load-bearing
+levels. From this edition the canonical interchange grammar is the canonical
+LutaML Model Language (LML) profile grammar of MN 115 clause 9: the grammar
+accepts canonical LML (LML 1.0 core plus the `primmel/1.0` profile model),
+emits canonical LML, and admits no arbitrary top-level keyword outside the
+LML grammar and the declared profile models. The legacy `.prl` surface
+grammar of this clause is retained as the compatibility input read by the
+compatibility reader during the owner-approved migration window; it is not
+emitted by a canonical serializer. The per-construct facet grammars of the
+legacy surface are specified in <<subject-model,clauses 10>> to
+<<multilinguality,15>>, and the construct registry in
+<<annex-a-constructs,Annex A>> states every legacy keyword, its aliases, and
+its payload shape; the canonical LML carrier of every construct is mapped in
+MN 115 clause 7. The grammar notation is EBNF: `[ x ]` is optional,
+`{ x }` repeats zero or more times, and `|` separates alternatives.
 
-=== Lexical grammar
+=== Canonical LML profile grammar (normative interchange)
+
+[source,ebnf]
+----
+PrimmelDocument  ::= LmlCoreDocument
+LmlCoreDocument  ::= 'lml' QuotedVersion
+                     { 'require' QuotedString }
+                     { NamespaceDecl }
+                     { CoreDecl | ProfileInstance }
+CoreDecl         ::= ModelsBlock | PackageBlock | ClassDecl | EnumDecl
+                   | DataTypeDecl | PrimitiveDecl | AssociationDecl
+                   | MappingDecl | StringFormatDecl | ViewDecl
+                   | InstanceDecl | InstancesBlock | IncludeDecl
+NamespaceDecl    ::= 'namespace' Name '{' 'uri' QuotedString
+                     [ 'prefix' QuotedString ] '}'
+ProfileInstance  ::= 'instance' QuotedName QualifiedType InstanceBody
+                   | QualifiedType QuotedName InstanceBody
+                   | 'instances' [ Name ] '{' { ProfileInstance } '}'
+QualifiedType    ::= ProfilePrefix '::' ClassName
+ProfilePrefix    ::= 'primmel' | ForeignPrefix
+InstanceBody     ::= '{' { AttributeAssign | NestedInstance | DefinitionBlock } '}'
+AttributeAssign  ::= Identifier '=' Value
+NestedInstance   ::= 'instance' QualifiedType InstanceBody
+DefinitionBlock  ::= 'definition' ( QuotedString | Block )
+Value            ::= QuotedString | Number | Boolean | 'null'
+                   | List | Map | NestedInstance | Reference
+                   | 'instance' 'primmel::Expression' InstanceBody
+List             ::= '[' [ Value { ',' Value } ] ']'
+Map              ::= '{' [ QuotedString ':' Value
+                         { ',' QuotedString ':' Value } ] '}'
+Reference        ::= 'ref:(' Path ')'
+----
+
+The canonical grammar adds no production to the LML core grammar: the
+productions above are the LML 1.0 productions (`lml`, `require`, `namespace`,
+`models`, `package`, `class`, `enum`, `data_type`, `primitive`,
+`association`, `mapping`, `string_format`, `view`, `instance`, `instances`,
+`include`, values) restricted to the profile types resolved from the required
+profile models. The expression sub-grammar (<<expression-grammar>>) is
+entered only in the values of `primmel::Expression` (`dialect`-selected), never
+at the top level. A top-level token that is not an LML core construct or a
+profile class of a required profile is `PRFL-004`/`PRFL-005`. Foreign-profile
+classes are preserved losslessly. The complete PARG contract is MN 115 clause
+9.
+
+=== Legacy-surface lexical grammar
 
 [source,ebnf]
 ----
@@ -29,7 +81,7 @@ Block       ::= '{' Text '}'
 LineEnd     ::= ? line feed or end of input ?
 ----
 
-=== Top-level grammar
+=== Legacy-surface top-level grammar
 
 [source,ebnf]
 ----
@@ -67,13 +119,18 @@ BracketList  ::= ? a token starting with '[', re-accumulated until the
 ----
 
 [[shared-sub-structures]]
-=== Shared sub-structures
+=== Shared sub-structures (legacy surface)
 
 The provenance block, the typed relation, the key-value entry, the
 quantity block, the trust reference, the correspondence entry, and the
-alias list entry recur across constructs. The LML-aligned revision adds
-the description block, the mapping block, the member-fields block, the
-string-format block, and the namespace block:
+alias list entry recur across legacy-surface constructs. On the canonical
+LML profile these facets map to structured profile classes (MN 115 clause
+7 and 8): expressions to `primmel::Expression`, limits to
+`primmel::Limit`, checks to `primmel::Check`, calculations to
+`primmel::Calculation`, quantities to `primmel::Quantity` /
+`primmel::QuantitySpec`, references to `primmel::Ref`. The LML-aligned
+legacy revision adds the description block, the mapping block, the
+member-fields block, the string-format block, and the namespace block:
 
 [source,ebnf]
 ----
@@ -133,14 +190,18 @@ StringFormatBlock ::= 'string_format' ':' BareToken Block
 NamespaceBlock ::= 'namespace' Identifier Block
             (* uri + prefix (+ optional default marker); clause 9.6 *)
 ----
-EOF
 
+[[expression-grammar]]
 === The expression grammar
 
 The inline carriers' body is the language's own expression syntax — a
 precedence grammar over the tokens of <<lexical-structure>>, one
 expression per carrier, harvested by the checker's identifier
-resolution (<<checker,16>>):
+resolution (<<checker,16>>). In the canonical LML profile the expression is
+the `source` of a `primmel::Expression` (with `dialect = "ocl"` for this
+grammar), its optional structured `body` (`primmel::ExprNode` tree), and its
+`span`; the grammar is entered only inside `primmel::Expression` values,
+never at the top level (MN 115 clause 9):
 
 [source,ebnf]
 ----

@@ -1,11 +1,17 @@
 [[scope]]
 == Scope
 
-This document specifies the Primmel modelling language, version 3. It
+This document specifies the Primmel modelling language, version 3, and its
+canonical LutaML Model Language (LML) profile interchange contract. It
 specifies:
 
-. the lexical structure and the syntax of the Primmel model text (the `.prl`
-file), including every top-level construct and its facets;
+. the lexical structure and the syntax of the Primmel model text (the legacy
+  `.prl` surface and its constructs), including every top-level construct
+  and its facets;
+. the canonical LML profile: every Primmel construct is expressed as
+  canonical LML — LML-native data-model constructs stay canonical LML, and
+  Primmel-greater constructs are `primmel:` canonical LML profile classes and
+  instances in the reserved namespace `urn:primmel:vocab:` (MN 115);
 . the semantic model: the tier system, the subject anatomy (IS / HAS / DOES),
 requirements and conformance tests bound to subjects, processes as recursive
 subjects, data and quantity modelling, references and relations, and

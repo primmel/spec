@@ -1,6 +1,14 @@
 [[attestation]]
 == The attestation
 
+In the canonical LML profile (MN 115), the attestation is the profile class
+`primmel::Attestation` (`subject`, `promises`, `basis`, `authority`,
+`statement`, `limits`, `claims`), with `primmel::PromiseSet`,
+`primmel::Claim`, `primmel::Basis`, and `primmel::Authority` as its nested
+profile data; the certificate's print projection contract is
+`primmel::CertificateTemplate`. The legacy syntax of this clause is the
+compatibility input for the migration lens (MN 115 clause 7).
+
 An attestation states that a third party has verified a subject against a
 declared promise set. The construct exists because the certificate's
 substance is exactly that claim, and no other construct of the language

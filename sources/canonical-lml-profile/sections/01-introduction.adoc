@@ -1,0 +1,87 @@
+[[introduction]]
+== Introduction
+
+Primmel is a domain-specific language for representing SMART standards in an
+executable form (MN 114). Its data-modelling substrate is the LutaML Model
+Language (LML, RS 3001 and RS 3010): packages, classes, attributes,
+enumerations, data types, instances, associations, namespaces, serialization
+mappings, and grammar-backed string formats. Its SMART layer adds what LML
+does not model: subjects and promises, requirements with limits and checks,
+conformance tests, processes and state machines, forms, verdicts, evidence
+and registries, terms, passports, packages and editions, fragments, and
+workspaces.
+
+This document specifies the *canonical LML profile* of Primmel. A canonical
+Primmel package is ordinary canonical LML that requires the versioned
+`primmel` profile:
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "/req/metrology/indication" primmel::Requirement {
+  label = "Indication error across the range"
+  limits = [
+    instance primmel::Limit {
+      id = "low-range"
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "verdict:indication_error"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "symbol:served_load"
+        }
+      ]
+      guard = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= 100"
+      }
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+  ]
+}
+----
+
+The document above uses only standard LML constructs (`lml`, `require`,
+`namespace`, `instance`, attributes, lists, string and boolean values). The
+profile supplies the vocabulary: `primmel::Requirement`, `primmel::Limit`,
+`primmel::ArgBinding`, and `primmel::Expression` are profile classes declared
+by the `primmel/1.0` profile model. No new keyword is added to LML.
+
+The profile design rests on four boundaries, stated once here and elaborated
+in clause <<profile-architecture,5>>:
+
+* **Core grammar is closed.** LML core grammar stays unchanged. Primmel adds
+  no language-specific keyword to LML.
+* **Data interchange is canonical LML.** What LML can express stays LML:
+  classes, enums, data types, attributes, instances, associations,
+  namespaces, wire mappings, string formats, models, includes/requires, and
+  views.
+* **Semantic vocabulary is a versioned profile.** What LML does not express
+  is declared by the `primmel` profile model as classes, enums, data types,
+  attributes, and references in `urn:primmel:vocab:`, instantiated in
+  canonical LML.
+* **Evaluation stays outside LML.** LML carries the structured data
+  (expressions, limits, checks, calculations, quantities and units). The
+  Primmel evaluator is the semantic authority for executing it: expression
+  evaluation, quantity normalization, checks, evidence and verdicts, and the
+  twin/SST runtime. LML never evaluates anything.
+
+The reference model of this edition is the `primmel/1.0` profile model. A
+canonical Primmel document declares the profile namespace and carries the
+`require "primmel/1.0"` declaration; a package manifest is the canonical LML
+instance `primmel::Package`; and every construct of MN 114 maps to either an
+LML core construct or a `primmel::` profile class (clause
+<<construct-mapping,7>>).

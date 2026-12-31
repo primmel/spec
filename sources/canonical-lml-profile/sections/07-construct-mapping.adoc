@@ -1,0 +1,358 @@
+[[construct-mapping]]
+== Construct-by-construct mapping
+
+This clause is the normative mapping between every construct of the Primmel
+language (MN 114 Annex A) and its canonical LML profile carrier. It is the
+authority for the migration lens (<<migration,12>>) and for the profile
+model declared in <<profile-model-annex,Annex A>>. A construct is never left
+only in prose: every construct keyword of the registry appears in one of the
+tables of this clause.
+
+[[mapping-principles]]
+=== Mapping principles
+
+. **LML-native constructs stay canonical LML.** `class`, `enum`, data types
+  and primitives, attributes/datums, instances, associations, namespaces,
+  wire mappings, string formats, models, includes/requires, and views are
+  emitted as LML core constructs. Their Primmel refinements (the datum
+  facets, the `#data` marker, view roles) are profile companion instances,
+  never a re-spelled LML declaration.
+. **Primmel-greater constructs are profile classes.** Every construct that
+  LML core does not express is an instance of a class declared by the
+  `primmel/1.0` profile model in `urn:primmel:vocab:`, expressed with LML's
+  `instance` syntax. No bespoke top-level keyword survives in canonical LML.
+. **Facets become attributes.** A legacy facet becomes an attribute of the
+  profile class (or of a nested support class). Reference-valued facets
+  become profile references (a `primmel::Ref` relation or an LML `ref:(...)`
+  reference); expression-valued facets become `primmel::Expression` values;
+  quantity-valued facets become `primmel::Quantity` or `primmel::QuantitySpec`
+  values; nested blocks become nested profile class instances.
+. **Identity.** The LML instance name is the legacy construct identifier
+  (for a declaration with an id) or a qualified identifier (`<class>.<id>`
+  for a member, e.g. `AcmeRecords.ReferenceLoad.reference_load` for an LML
+  attribute). An anonymous/nested profile instance has no instance name and
+  is identified by its position in the enclosing attribute value.
+. **Prose quarantine.** Human-language text appears only in `label` (the
+  short display string), `definition` (the LML `definition` block), and
+  `primmel::Expression.source` where the expression is data. No other
+  attribute carries human prose; a legacy facet like `statement`,
+  `condition`, `summary`, `response`, or `criteria` maps to `definition`.
+. **No legacy keyword.** A canonical document never uses a legacy keyword at
+  the top level; the keyword column of the table is the *legacy construct
+  name*, not canonical syntax. A parser reports a legacy keyword in canonical
+  mode as `PRFL-004`.
+
+[[special-declarations-mapping]]
+=== Special declarations and model head
+
+The four special declarations of MN 114 clause 9.2 map as follows.
+
+[cols="1,2,3", options="header"]
+|===
+|Legacy declaration |Canonical LML form |Mapping
+
+|`root <id>` |The `models <Name>` block name and the `primmel::Package` id |The model identity is the LML `models` name; the package id is the manifest instance name.
+|`version "<text>"` |`primmel::Package.version` (manifest) and `models <Name> version "<text>"` (LML block, where present) |The version is data on the package manifest; the legacy standalone `version` declaration is not emitted.
+|`metadata { title ...; shortname ...; author ...; schema ...; namespace ...; edition ... }` |`primmel::Package` attributes: `title`, `shortname`, `author`, `profile`, `namespace`, `edition` |`schema "primmel:1.0"` becomes `profile = "primmel/1.0"`; `namespace` names a declared LML `namespace` block (C162).
+|`package { ... }` |`instance "<id>" primmel::Package { ... }` in the package manifest document |The manifest is canonical LML (<<manifest-mapping>>). Its attributes are mapped in the table below.
+|===
+
+The package manifest facets map to `primmel::Package` attributes (the
+canonical LML manifest is specified in <<manifest-mapping>>):
+
+[cols="1,2", options="header"]
+|===
+|Legacy manifest facet |`primmel::Package` attribute
+
+|`id` |The LML instance name of the `primmel::Package` instance
+|`title`, `description` |`title`, `definition`
+|`version` |`version`
+|`language` |`language` (the declared profile revision; canonical form `1.0`) and the document's `require "primmel/1.0"`
+|`kind` |`kind` (enum `PackageKind`: `core`, `module`, `rec`, `product_reference`, `certification_program`; absent means `rec`)
+|`editions` |`editions` (`Edition` 0..n)
+|`baseUrn` |`baseUrn`
+|`extends` |`uses` (one-element list; deprecated legacy spelling)
+|`uses` |`uses` (`Use` 0..n; a pinned entry is `Use` with `id` and `edition`)
+|`provides`, `requires`, `waives` |`provides`, `requires`, `waives` (String 0..n)
+|`manufacturer`, `product` |`manufacturer`, `product`
+|`maps_to` |`maps_to` (String 0..n)
+|`scheme_type` |`scheme_type`
+|`status` |`status` (enum `EditionStatus`)
+|`supersedes`, `replaces`, `superseded_by` |`supersedes`, `replaces`, `superseded_by` (URN strings)
+|`validity` |`validity` (`ValidityWindow`: `from`, `to`)
+|`license_key`, `license_holder` |`license_key`, `license_holder`
+|`default_spelling`, `spellings` |`default_spelling`, `spellings`
+|`source` |`source` (`SourceRegister`: `collection`, `parts`)
+|`ref` |`refs` (`primmel::Ref` 0..n)
+|===
+
+[[alias-mapping]]
+=== Registered aliases
+
+The alias spellings of MN 114 Annex A map to the same canonical carrier as
+their canonical keyword.
+
+[cols="1,1,2", options="header"]
+|===
+|Alias keyword |Canonical construct |Canonical LML carrier
+
+|`start_event` |`start` |`primmel::StartEvent` instance
+|`end_event` |`end` |`primmel::EndEvent` instance
+|`timer_event` |`timer` |`primmel::TimerEvent` instance
+|`signal_catch_event` |`signalcatch` |`primmel::SignalCatchEvent` instance
+|`subprocess` |`canvas` |`primmel::Canvas` instance (deprecated; warn C154)
+|`view` |`view_profile` |LML core `view <Name>` + `primmel::ViewProfile` descriptor
+|`alt` (term alias facet) |`aliases` |`primmel::TermAlias` with `family = "aliases"`
+|`variable` |`measurement` |`primmel::Measurement` instance
+|`base_urn` |`baseUrn` |`primmel::Package.baseUrn`
+|`schemeType` |`scheme_type` |`primmel::Package.scheme_type`
+|`defaultSpelling` |`default_spelling` |`primmel::Package.default_spelling`
+|`name` (facet alias) |`label` |`label` attribute (canonical serialization spells `label`; MN 114 clause 8.6)
+|===
+
+=== Construct-by-construct mapping (all 97 registry constructs)
+
+This table maps every construct keyword of the language-v3 construct registry
+(MN 114 Annex A) to its canonical LML profile carrier. A row whose "Canonical LML
+form" is an LML core construct is LML-native; every other row is an instance of the
+named profile class in the reserved namespace `urn:primmel:vocab:` (prefix
+`primmel`), expressed with ordinary LML `instance` syntax and the attributes of the
+profile class. Every row is normative. Aliases not listed as their own row are
+covered by the alias table below.
+
+[cols="1,2,2,3,2", options="header"]
+|===
+|Primmel construct |Canonical LML form |Profile class |Key profile attributes |Notes
+
+|`activity_archetype` |`primmel::ActivityArchetype` instance |`primmel::ActivityArchetype` |`label`, `definition`, `parent`, `clause` |Profile class; instance form `instance "<id>" primmel::ActivityArchetype { ... }`.
+|`application_declaration` |`primmel::ApplicationDeclaration` instance |`primmel::ApplicationDeclaration` |`documents` (`Document`), `refs` |Profile class; instance form `instance "<id>" primmel::ApplicationDeclaration { ... }`.
+|`approval` |`primmel::Approval` instance |`primmel::Approval` |`label`, `actor`, `modality`, `approve_by`, `approval_record`, `refs` |Profile class; instance form `instance "<id>" primmel::Approval { ... }`.
+|`artifact_definition` |`primmel::ArtifactDefinition` instance |`primmel::ArtifactDefinition` |`label`, `definition`, `content_contract` (`ContentContract`), `produced_when`, `retention`, `contract_from`, `refs` |Profile class; instance form `instance "<id>" primmel::ArtifactDefinition { ... }`.
+|`artifact_instance` |`primmel::ArtifactInstance` instance |`primmel::ArtifactInstance` |`of`, `produced_at`, `by`, `content` (`Entry`), `provenance` |Profile class; instance form `instance "<id>" primmel::ArtifactInstance { ... }`.
+|`aspect` |`primmel::Aspect` instance |`primmel::Aspect` |`id`, `family` (enum `AspectFamily`), `label`, `target`, `level`, `conditions` (Expression), `statement`, `verified_by`, `refs` |Profile class; instance form `instance "<id>" primmel::Aspect { ... }`.
+|`attestation` |`primmel::Attestation` instance |`primmel::Attestation` |`subject`, `promises`, `basis` (`Basis`), `authority` (`Authority`), `statement`, `limits`, `claims` (`Claim`) |Profile class; instance form `instance "<id>" primmel::Attestation { ... }`.
+|`attribute_definition` |LML core `attribute` + `primmel::AttributeDefinition` facet instance |`primmel::AttributeDefinition` |`attribute` (LML ref), `category`, `is_dimension`, `enum`, `irdi`, `derived` (Expression), `origin`, `scope`, `unit`, `quantity_kind` |LML-native attribute declaration; `primmel::AttributeDefinition` extends `primmel::Datum` with the model-plane extras.
+|`behavior` |`primmel::Behavior` instance |`primmel::Behavior` |`id`, `kind`, `stimulus`, `response`, `realized_by`, `verified_by`, `refs` |Profile class; instance form `instance "<id>" primmel::Behavior { ... }`.
+|`calculation` |`primmel::Calculation` instance |`primmel::Calculation` |`id`, `inputs` (`CalculationInput`), `output` (`CalculationOutput`), `form` (enum `CalculationForm`), `math` (`MathBlock`), `expression` (Expression), `lookup`, `profile`, `params` (`Parameter`), `refs` |Profile class; instance form `instance "<id>" primmel::Calculation { ... }`.
+|`calculation_context` |`primmel::CalculationContext` instance |`primmel::CalculationContext` |`id`, `label`, `calculations`, `parameters`, `refs` |Profile class; instance form `instance "<id>" primmel::CalculationContext { ... }`.
+|`canvas` |`primmel::Canvas` instance |`primmel::Canvas` |`id`, `label`, `refs` |alias `subprocess`; deprecated carrier (C154); parse-warns C154 (deprecated presentation carrier)
+|`capability` |`primmel::Capability` instance |`primmel::Capability` |`id`, `label`, `description`, `abstract`, `extends`, `requires`, `has_parameters`, `satisfies_requirements`, `verified_by_tests` |Profile class; instance form `instance "<id>" primmel::Capability { ... }`.
+|`certificate_template` |`primmel::CertificateTemplate` instance |`primmel::CertificateTemplate` |`id`, `identifier_format`, `label_pattern`, `sections`, `characteristics`, `refs` |Profile class; instance form `instance "<id>" primmel::CertificateTemplate { ... }`.
+|`check` |`primmel::Check` instance |`primmel::Check` |`id`, `kind` (enum `CheckKind`), `inputs` (`TypedInput`), `expression` (Expression), `operator` (enum `ComparisonOperator`), `threshold` (`Threshold`), `on_violation`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::Check { ... }`.
+|`class` |LML core `class` inside `models` |— (LML core) |`DataClass` (`registerable = true`) for the legacy `#data` marker |LML-native; `#data` becomes a `primmel::DataClass` marker instance; `attribute` declarations stay LML `attribute` with a `primmel::Datum` companion for datum facets.
+|`comment` |`primmel::Comment` instance |`primmel::Comment` |`author`, `message`, `on`, `reply_to`, `resolved`, `timestamp` |Profile class; instance form `instance "<id>" primmel::Comment { ... }`.
+|`common_test_condition` |`primmel::CommonTestCondition` instance |`primmel::CommonTestCondition` |`title`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::CommonTestCondition { ... }`.
+|`competence_kind` |`primmel::CompetenceKind` instance |`primmel::CompetenceKind` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::CompetenceKind { ... }`.
+|`conformance_class` |`primmel::ConformanceClass` instance |`primmel::ConformanceClass` |`id`, `title`, `target`, `subject`, `applicability`, `guidance`, `refs` |Profile class; instance form `instance "<id>" primmel::ConformanceClass { ... }`.
+|`conformance_test` |`primmel::ConformanceTest` instance |`primmel::ConformanceTest` |`id`, `label`, `type`, `targets`, `test_subject`, `variables` (`Variable`), `observables`, `preconditions` (`Precondition`), `design`, `procedure` (`Step`), `instances`, `acceptance` (`AcceptanceDecision`), `result_forms`, `produces_artifacts`, `report_rows`, `reference_materials`, `required_competence`, `run` (`Run`), `checks` (`Check`), `refs` |Profile class; instance form `instance "<id>" primmel::ConformanceTest { ... }`.
+|`connector_profile` |`primmel::ConnectorProfile` instance |`primmel::ConnectorProfile` |`id`, `protocol`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::ConnectorProfile { ... }`.
+|`constraint` |`primmel::Constraint` instance |`primmel::Constraint` |`id`, `label`, `stereotype`, `check` (`Check`), `on_violation`, `violation_meaning`, `refs` |Profile class; instance form `instance "<id>" primmel::Constraint { ... }`.
+|`data_registry` |`primmel::DataRegistry` instance |`primmel::DataRegistry` |`id`, `title`, `data_class`, `refs` |Profile class; instance form `instance "<id>" primmel::DataRegistry { ... }`.
+|`dataspace` |`primmel::Dataspace` instance |`primmel::Dataspace` |`id`, `label`, `description`, `participant_classes`, `artifact_classes`, `policies`, `default_policy`, `trust_anchors`, `compatible_with`, `refs` |Profile class; instance form `instance "<id>" primmel::Dataspace { ... }`.
+|`datum` |LML core `attribute` + `primmel::Datum` facet instance |`primmel::Datum` |`attribute` (LML ref), `type`, `unit`, `quantity_kind`, `origin`, `scope`, `render` |The value declaration is LML-native `attribute`; datum facets are the `primmel::Datum` profile class.
+|`decision_rule` |`primmel::DecisionRule` instance |`primmel::DecisionRule` |`id`, `label`, `conditions`, `outcome`, `refs` |Profile class; instance form `instance "<id>" primmel::DecisionRule { ... }`.
+|`declaration_gate` |`primmel::DeclarationGate` instance |`primmel::DeclarationGate` |`id`, `label`, `declarations`, `statuses`, `refs` |Profile class; instance form `instance "<id>" primmel::DeclarationGate { ... }`.
+|`declaration_kind` |`primmel::DeclarationKind` instance |`primmel::DeclarationKind` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::DeclarationKind { ... }`.
+|`dimension` |`primmel::Dimension` instance |`primmel::Dimension` |`id`, `label`, `scope`, `description`, `cardinality` (enum `DimensionCardinality`), `label_separator`, `values` (`DimensionValue`), `values_of`, `refs` |Profile class; instance form `instance "<id>" primmel::Dimension { ... }`.
+|`discrepancy_record` |`primmel::DiscrepancyRecord` instance |`primmel::DiscrepancyRecord` |`id`, `summary`, `sources`, `resolution` (enum `DiscrepancyResolution`), `rationale`, `status` (enum `DiscrepancyStatus`) |Profile class; instance form `instance "<id>" primmel::DiscrepancyRecord { ... }`.
+|`document_module` |`primmel::DocumentModule` instance |`primmel::DocumentModule` |`id`, `label`, `namespace`, `refs` |Profile class; instance form `instance "<id>" primmel::DocumentModule { ... }`.
+|`document_precedence` |`primmel::DocumentPrecedence` instance |`primmel::DocumentPrecedence` |`id`, `governing`, `governed`, `rule`, `refs` |Profile class; instance form `instance "<id>" primmel::DocumentPrecedence { ... }`.
+|`dual` |`primmel::Dual` instance |`primmel::Dual` |`id`, `attribute`, `designed` (`Quantity`), `exhibited` (`Quantity`) |Profile class; instance form `instance "<id>" primmel::Dual { ... }`.
+|`end` |`primmel::EndEvent` instance |`primmel::EndEvent` |`id`, `label`, `refs` |alias `end_event`; `Step` subclass; the process `does` body carries the instances
+|`enum` |LML core `enum` |— (LML core) |— |LML-native; `value` members carry `definition`.
+|`evaluation_dimensions` |`primmel::EvaluationDimensions` instance |`primmel::EvaluationDimensions` |`id`, `label`, `dimensions`, `refs` |Profile class; instance form `instance "<id>" primmel::EvaluationDimensions { ... }`.
+|`evaluation_profile` |`primmel::EvaluationProfile` instance |`primmel::EvaluationProfile` |`id`, `label`, `preset`, `refs` |Profile class; instance form `instance "<id>" primmel::EvaluationProfile { ... }`.
+|`exclusive_gateway` |`primmel::ExclusiveGateway` instance |`primmel::ExclusiveGateway` |`id`, `label` (a `Step` with `kind = gateway`) |`kind = gateway` in the `Step` hierarchy
+|`figure` |`primmel::Figure` instance |`primmel::Figure` |`id`, `src`, `title` |Profile class; instance form `instance "<id>" primmel::Figure { ... }`.
+|`form` |`primmel::Form` instance |`primmel::Form` |`id`, `label`, `data_class`, `conformance_process`, `header`, `section`, `scope`, `dimensions`, `requirements`, `references`, `applicability`, `instances`, `constraints`, `tables`, `calculation_context`, `report_rows`, `run_inputs`, `fields` (`Field`), `checks` (`Check`), `refs` |Profile class; instance form `instance "<id>" primmel::Form { ... }`.
+|`formula_note` |`primmel::FormulaNote` instance |`primmel::FormulaNote` |`id`, `label`, `formula`, `refs` |Profile class; instance form `instance "<id>" primmel::FormulaNote { ... }`.
+|`framework_document` |`primmel::FrameworkDocument` instance |`primmel::FrameworkDocument` |`id`, `title`, `clauses`, `refs` |Profile class; instance form `instance "<id>" primmel::FrameworkDocument { ... }`.
+|`governance_organ` |`primmel::GovernanceOrgan` instance |`primmel::GovernanceOrgan` |`id`, `label`, `role`, `refs` |Profile class; instance form `instance "<id>" primmel::GovernanceOrgan { ... }`.
+|`identity_slot` |`primmel::IdentitySlot` instance |`primmel::IdentitySlot` |`id`, `label`, `type`, `surfaces`, `definition`, `optional`, `refs` |Profile class; instance form `instance "<id>" primmel::IdentitySlot { ... }`.
+|`informative_annex` |`primmel::InformativeAnnex` instance |`primmel::InformativeAnnex` |`id`, `label`, `refs` |Profile class; instance form `instance "<id>" primmel::InformativeAnnex { ... }`.
+|`instance` |LML core `instance "<id>" <Type>` / `instances` |— (LML core) |— |LML-native instance; Primmel instances are instances of LML classes or `primmel::` profile classes.
+|`instrument` |`primmel::Instrument` instance |`primmel::Instrument` |`id`, `extends`, `definition`, `dimensions`, `family_criteria`, `family_defaults`, `model_group`, `refs` |Profile class; instance form `instance "<id>" primmel::Instrument { ... }`.
+|`invariant` |`primmel::Invariant` instance |`primmel::Invariant` |`id`, `statement`, `severity`, `applies_to`, `enforcement` |Profile class; instance form `instance "<id>" primmel::Invariant { ... }`.
+|`lab_selection_criterion` |`primmel::LabSelectionCriterion` instance |`primmel::LabSelectionCriterion` |`id`, `label`, `criterion`, `refs` |Profile class; instance form `instance "<id>" primmel::LabSelectionCriterion { ... }`.
+|`link` |`primmel::Link` instance |`primmel::Link` |`id`, `kind` (enum `LinkKind`), `title`, `description`, `target`, `url`, `path`, `namespace` |Profile class; instance form `instance "<id>" primmel::Link { ... }`.
+|`locator` |`primmel::Locator` instance |`primmel::Locator` |`id`, `scheme` (enum `LocatorScheme`), `path`, `registry`, `repo`, `ref`, `auth` |Profile class; instance form `instance "<id>" primmel::Locator { ... }`.
+|`map_profile` |`primmel::MapProfile` instance |`primmel::MapProfile` |`id`, `description`, `mappings` (`MapEntry`), `coverage`, `refs` |Profile class; instance form `instance "<id>" primmel::MapProfile { ... }`.
+|`mapping` |LML core `mapping <format> <Class>` |— (LML core) |— |LML-native wire mapping (`xml`, `yaml`, `json`, `toml`, `csv`); `mapping` never carries model-to-model maps.
+|`measurement` |`primmel::Measurement` instance |`primmel::Measurement` |`id`, `type` (enum `MeasurementType`), `definition`, `derivation` (Expression), `refs` |Profile class; instance form `instance "<id>" primmel::Measurement { ... }`.
+|`monitor` |`primmel::Monitor` instance |`primmel::Monitor` |`id`, `over`, `triggers`, `evaluate`, `emit`, `escalate`, `refs` |Profile class; instance form `instance "<id>" primmel::Monitor { ... }`.
+|`namespace` |LML core `namespace` block |— (LML core) |— |LML-native: `namespace Name { uri "..." prefix "..." }`; the reserved `primmel` namespace uses `uri "urn:primmel:vocab:"`.
+|`note` |`primmel::Note` instance |`primmel::Note` |`id`, `type` (enum `NoteType`), `message`, `references`, `discrepancy` |Profile class; instance form `instance "<id>" primmel::Note { ... }`.
+|`part_annex` |`primmel::PartAnnex` instance |`primmel::PartAnnex` |`id`, `label`, `part`, `refs` |Profile class; instance form `instance "<id>" primmel::PartAnnex { ... }`.
+|`participant_kind` |`primmel::ParticipantKind` instance |`primmel::ParticipantKind` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::ParticipantKind { ... }`.
+|`passport` |`primmel::Passport` instance |`primmel::Passport` |`id`, `upi` (`Upi`), `carrier` (`Carrier`), `public`, `restricted`, `authority` |Profile class; instance form `instance "<id>" primmel::Passport { ... }`.
+|`policy` |`primmel::Policy` instance |`primmel::Policy` |`id`, `label`, `description`, `governs`, `default_posture`, `rules` (`PolicyRule`), `refs` |Profile class; instance form `instance "<id>" primmel::Policy { ... }`.
+|`predicate` |`primmel::Predicate` instance |`primmel::Predicate` |`id`, `kind`, `description`, `subject_kinds`, `target_kinds`, `resolution`, `inverse`, `transitive`, `symmetric` |Profile class; instance form `instance "<id>" primmel::Predicate { ... }`.
+|`process` |`primmel::Process` instance |`primmel::Process` |`id`, `label`, `actor`, `modality`, `signature` (`Signature`), `invariants`, `gates` (`Gate`), `executor`, `registers`, `state`, `instances`, `does` (`ProcessBody`), `child_composition`, `activity_kind`, `segregation`, `reference_data_registry`, `output`, `validate_provision`, `subprocess`, `links`, `note`, `table`, `figure`, `refs` |Profile class; instance form `instance "<id>" primmel::Process { ... }`.
+|`promise_set` |`primmel::PromiseSet` instance |`primmel::PromiseSet` |`id`, `promises` (`Promise`), `refs` |Profile class; instance form `instance "<id>" primmel::PromiseSet { ... }`.
+|`provision` |`primmel::Provision` instance |`primmel::Provision` |`id`, `condition`, `modality` (enum `Modality`), `refs` |Profile class; instance form `instance "<id>" primmel::Provision { ... }`.
+|`quantity_register` |`primmel::QuantityRegister` instance |`primmel::QuantityRegister` |`id`, `kinds` (`QuantityKind`), `units` (`Unit`) |Profile class; instance form `instance "<id>" primmel::QuantityRegister { ... }`.
+|`reference_material` |`primmel::ReferenceMaterial` instance |`primmel::ReferenceMaterial` |`id`, `identity_fields`, `constraints`, `evidence`, `override`, `kind`, `type`, `unit`, `required`, `on_violation`, `rule` |Profile class; instance form `instance "<id>" primmel::ReferenceMaterial { ... }`.
+|`requirement` |`primmel::Requirement` instance |`primmel::Requirement` |`id`, `label`, `definition`, `binds_to`, `subjects`, `parameters` (`Parameter`), `limits` (`Limit`), `applicability`, `channel`, `obligation`, `verification` (`Verification`), `dependencies`, `check` (`Check`), `discrepancy`, `refs` |Profile class; instance form `instance "<id>" primmel::Requirement { ... }`.
+|`requirement_class` |`primmel::RequirementClass` instance |`primmel::RequirementClass` |`id`, `label`, `subject`, `guidance`, `parameters` (`Parameter`), `limits` (`Limit`), `requirements`, `applicability`, `refs` |Profile class; instance form `instance "<id>" primmel::RequirementClass { ... }`.
+|`role` |`primmel::Role` instance |`primmel::Role` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::Role { ... }`.
+|`sample_selection_rule` |`primmel::SampleSelectionRule` instance |`primmel::SampleSelectionRule` |`id`, `label`, `rule`, `refs` |Profile class; instance form `instance "<id>" primmel::SampleSelectionRule { ... }`.
+|`scheme_activity_kind` |`primmel::SchemeActivityKind` instance |`primmel::SchemeActivityKind` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::SchemeActivityKind { ... }`.
+|`scheme_definition` |`primmel::SchemeDefinition` instance |`primmel::SchemeDefinition` |`id`, `label`, `description`, `refs` |Profile class; instance form `instance "<id>" primmel::SchemeDefinition { ... }`.
+|`scheme_lifecycle` |`primmel::SchemeLifecycle` instance |`primmel::SchemeLifecycle` |`id`, `label`, `stages`, `refs` |Profile class; instance form `instance "<id>" primmel::SchemeLifecycle { ... }`.
+|`scheme_type` |`primmel::SchemeType` instance |`primmel::SchemeType` |`id`, `label`, `iso_iec_17067`, `refs` |Profile class; instance form `instance "<id>" primmel::SchemeType { ... }`.
+|`signalcatch` |`primmel::SignalCatchEvent` instance |`primmel::SignalCatchEvent` |`id`, `label`, `refs` |alias `signal_catch_event`; `Step` subclass; the process `does` body carries the instances
+|`specimen_governance_rule` |`primmel::SpecimenGovernanceRule` instance |`primmel::SpecimenGovernanceRule` |`id`, `label`, `rule`, `refs` |Profile class; instance form `instance "<id>" primmel::SpecimenGovernanceRule { ... }`.
+|`start` |`primmel::StartEvent` instance |`primmel::StartEvent` |`id`, `label`, `refs` |alias `start_event`; `Step` subclass; the process `does` body carries the instances
+|`state_machine` |`primmel::StateMachine` instance |`primmel::StateMachine` |`id`, `kind` (enum `StateMachineKind`), `initial`, `states` (`State`), `transitions` (`Transition`), `refs` |Profile class; instance form `instance "<id>" primmel::StateMachine { ... }`.
+|`string_format` |LML core `string_format :<name>` |— (LML core) |— |LML-native grammar-backed string format (`artifact`, `root`).
+|`subform` |`primmel::Subform` instance |`primmel::Subform` |`id`, `parameters` (`Parameter`), `type`, `default`, `mapping`, `fields` (`Field`), `refs` |Profile class; instance form `instance "<id>" primmel::Subform { ... }`.
+|`subject` |`primmel::Subject` instance |`primmel::Subject` |`id`, `extends`, `is` (`SubjectIs`), `has` (`SubjectHas`), `does` (`SubjectDoes`), `definition`, `refs` |Profile class; instance form `instance "<id>" primmel::Subject { ... }`.
+|`symbol` |`primmel::Symbol` instance |`primmel::Symbol` |`id`, `type` (enum `SymbolType`), `label`, `definition`, `unit`, `quantity_kind`, `values`, `series`, `kind`, `origin` (enum `Origin`), `renders` (`RenderHint`), `attribute`, `calculation`, `profile`, `refs` |Profile class; instance form `instance "<id>" primmel::Symbol { ... }`.
+|`table` |`primmel::Table` instance |`primmel::Table` |`id`, `columns` (`TableColumn`), `profiles`, `rows` (`TableRow`), `dimension`, `overrides`, `binding`, `refs` |Profile class; instance form `instance "<id>" primmel::Table { ... }`.
+|`term` |`primmel::Term` instance |`primmel::Term` |`id`, `label`, `definition`, `symbol`, `part_of_speech`, `aliases` (`TermAlias`), `form_type`, `language`, `note`, `scope_note`, `section`, `see_also`, `vocab_ref`, `vocab_term`, `overlay`, `refs` |Profile class; instance form `instance "<id>" primmel::Term { ... }`.
+|`test_point_set` |`primmel::TestPointSet` instance |`primmel::TestPointSet` |`id`, `anchor`, `points`, `min_points`, `fraction`, `offset`, `repetitions_per_point`, `rule`, `cardinality`, `refs` |Profile class; instance form `instance "<id>" primmel::TestPointSet { ... }`.
+|`test_report_checklist` |`primmel::TestReportChecklist` instance |`primmel::TestReportChecklist` |`id`, `entries` (`ChecklistEntry`), `refs` |Profile class; instance form `instance "<id>" primmel::TestReportChecklist { ... }`.
+|`test_report_skeleton` |`primmel::TestReportSkeleton` instance |`primmel::TestReportSkeleton` |`id`, `sections` (`ReportSection`), `refs` |Profile class; instance form `instance "<id>" primmel::TestReportSkeleton { ... }`.
+|`test_sequence` |`primmel::TestSequence` instance |`primmel::TestSequence` |`id`, `steps` (`SequenceStep`), `sample_applicability`, `refs` |Profile class; instance form `instance "<id>" primmel::TestSequence { ... }`.
+|`text` |`primmel::Text` instance |`primmel::Text` |`id`, `spells` (`Spell`), `refs` |Profile class; instance form `instance "<id>" primmel::Text { ... }`.
+|`timer` |`primmel::TimerEvent` instance |`primmel::TimerEvent` |`id`, `label`, `refs` |alias `timer_event`; `Step` subclass; the process `does` body carries the instances
+|`uncertainty_budget` |`primmel::UncertaintyBudget` instance |`primmel::UncertaintyBudget` |`id`, `target`, `coverage` (`CoverageFactor`), `components` (`BudgetComponent`) |Profile class; instance form `instance "<id>" primmel::UncertaintyBudget { ... }`.
+|`variable` |`primmel::Measurement` instance |`primmel::Measurement` |`id`, `label`, `refs` |legacy alias of `measurement`
+|`verdict` |`primmel::Verdict` instance |`primmel::Verdict` |`id`, `symbol`, `behavior`, `quantity` (`QuantitySpec`), `derive` (Expression), `inputs`, `series_reduction` (enum `SeriesReduction`), `acceptance` (`AcceptanceDecision`), `refs` |Profile class; instance form `instance "<id>" primmel::Verdict { ... }`.
+|`verification_pathway` |`primmel::VerificationPathway` instance |`primmel::VerificationPathway` |`id`, `label`, `pathway`, `refs` |Profile class; instance form `instance "<id>" primmel::VerificationPathway { ... }`.
+|`view_profile` |LML core `view <Name>` + `primmel::ViewProfile` descriptor |`primmel::ViewProfile` |`against`, `roles`, `visible`, `description` |LML-native `view` declaration (`show`/`hide`/`import`); the profile descriptor carries the roles and subject projection.
+|===
+
+NOTE: Attributes named `label` and `definition` are the only human-language
+surface (the prose quarantine): `label` is the short display string, `definition` is
+the LML `definition` block; every other attribute is useable data (a name, a code, a
+reference, an expression, a quantity).
+
+
+[[facet-mapping]]
+=== Facet-level mappings
+
+The construct table fixes each construct's carrier. The facets the SMART
+layer adds map to structured profile attributes as follows; the profile
+model of Annex A declares the complete attribute list of every class.
+
+[[expression-mapping]]
+==== Expressions
+
+Every legacy expression carrier — `expression "ocl{...}"`,
+`expression { ... }`, `derive { ... }`, `derivation { ... }`,
+`check { ... }`, `ocl{...}` — becomes a `primmel::Expression`:
+
+[source,lml]
+----
+instance primmel::Expression {
+  dialect = "ocl"
+  source = "abs(served_load - reference_load)"
+  body = instance primmel::ExprNode {
+    kind = "call"
+    callee = "abs"
+    arguments = [
+      instance primmel::ExprNode {
+        kind = "binary"
+        operator = "-"
+        left = instance primmel::ExprNode { kind = "path" path = "served_load" }
+        right = instance primmel::ExprNode { kind = "path" path = "reference_load" }
+      }
+    ]
+  }
+  span = instance primmel::SourceSpan {
+    file = "model/metrology.lml"
+    line = 12
+    column = 14
+  }
+}
+----
+
+The mapping of the expression subtypes:
+
+[cols="1,2", options="header"]
+|===
+|Legacy carrier |Profile attribute
+
+|`expression` (quoted or inline block) |`primmel::Limit.assertion` (limitation), `primmel::Check.expression`, `primmel::Variable.derivation`, `primmel::Calculation.expression`, `primmel::Expression.source`
+|`derive` |`primmel::Verdict.derive`
+|`derivation` |`primmel::Variable.derivation`
+|`check` |`primmel::Check.expression`, `primmel::Precondition.check` (a `primmel::Expression`)
+|`when` (limit guard) |`primmel::Limit.guard`
+|`condition` / `guard` (process/gateway/state) |`primmel::FlowEdge.when`, `primmel::Transition.guard`, `primmel::Gate.check`
+|`math { notation; formula }` |`primmel::Calculation.math` (`primmel::MathBlock`: `notation`, `formula`, `formula_tree`, `span`)
+|`ocl{...}` inside a value |`primmel::Expression` with `dialect = "ocl"`, `source` preserved verbatim
+|===
+
+The `dialect` vocabulary is closed and profile-enforced: `ocl`, `asciimath`,
+`latex`, `unicodemath`, `mathml`, `omml`, `plurimath` (with `source` the
+verbatim formula). The `source` text MUST be preserved byte-for-byte from
+the authored expression; `body` is the optional structured AST; `span` is
+the source span (<<structured-data,8>>). Primmel remains the evaluator; LML
+treats `Expression` as data.
+
+[[limit-check-mapping]]
+==== Limits, checks, and acceptance decisions
+
+[cols="1,1,2", options="header"]
+|===
+|Legacy construct/facet |Profile class/attribute |Notes
+
+|`limit` |`primmel::Limit` |`id` is the named limit; `args` (`primmel::ArgBinding`), `guard` (`Expression`), `assertion` (`Expression`), `modality`, `relative_to`, `notes`, `quantity` (`QuantitySpec`), `accepts` (`VerdictBinding`), `acceptance` (`AcceptanceDecision`), `discrepancy` (`Discrepancy`), `refs`.
+|`args { name <- source }` |`Limit.args` (`ArgBinding`) |`name`, `source` (the qualified reference string), `kind` (enum: `symbol`, `table`, `datum`, `verdict`, `attribute`, `observable`, `self`, `process`, `member`, `calculation`, `package`), `column` (the `.column` tail).
+|`accepts { verdict op limit }` |`Limit.accepts` (`VerdictBinding`) |`verdict`, `op`, `limit` (`Expression` or threshold), `discrepancy`.
+|`acceptance { rule guard_band criterion ... }` |`AcceptanceDecision` |`rule` (enum `shared_risk`, `guarded`), `guard_band` (`GuardBand`: `kind`, `value`), `criterion`, `uncertainty`, `statistics`.
+|`check` |`primmel::Check` |`inputs` (`TypedInput`), `expression` (`Expression`), `operator` (enum `ComparisonOperator`), `threshold` (`Threshold`), `kind` (enum `CheckKind`: `boolean`, `comparison`, `acceptance_criteria`, `precondition`, `invariant`, `pass_fail`, `run_validity`), `on_violation`, `refs`.
+|`constraint` |`primmel::Constraint` |`check` (a `primmel::Check`), `stereotype`, `on_violation`, `violation_meaning`.
+|`invariant` |`primmel::Invariant` |`statement`, `severity`, `applies_to`, `enforcement`.
+|`uncertainty_budget` |`primmel::UncertaintyBudget` |`target`, `coverage` (`CoverageFactor`: `k`), `components` (`BudgetComponent`: `type`, `distribution`, `half_width`, `unit`, `series`, `refs`).
+|===
+
+[[quantity-mapping]]
+==== Quantities, units, and symbols
+
+[cols="1,1,2", options="header"]
+|===
+|Legacy construct/facet |Profile class/attribute |Notes
+
+|quantity value `{ value 2.2 unit t kind mass ... }` |`primmel::Quantity` |`value` (exact decimal text preserved), `unit`, `quantity_kind`, `uncertainty`, `tolerance`, `origin` (enum `Origin`), `provenance`.
+|unit/kind typing `quantity { kind unit }`, signature `unit`/`quantity_kind`/`range` |`primmel::QuantitySpec` |`quantity_kind`, `unit`, `range` (`Range`: `min`, `max`), `default`, `enum_values`, `symbol`.
+|`quantity_register` |`primmel::QuantityRegister` |`kinds` (`QuantityKind`: `id`, `dimensions`, `si_unit`, `definition`), `units` (`Unit`: `id`, `symbol`, `label`, `kind`, `factor`, `offset`, `spelling_variants`, `unitsdb`).
+|`symbol` |`primmel::Symbol` |`type` (enum `SymbolType`), `unit`, `quantity_kind`, `origin` (enum `Origin`), `values`, `series`, `renders` (`RenderHint`), `attribute`, `calculation`, `profile`, `refs`.
+|`datum` / `attribute_definition` |LML `attribute` + `primmel::Datum` / `primmel::AttributeDefinition` |`unit`, `quantity_kind`, `origin`, `scope`, `render`, `category`, `is_dimension`, `enum`, `irdi`, `derived` (`Expression`).
+|`dual` |`primmel::Dual` |`attribute`, `designed` (`Quantity`), `exhibited` (`Quantity`).
+|`calculation` |`primmel::Calculation` |Signature `inputs` (`CalculationInput`), `output` (`CalculationOutput`); `form` enum (`math`, `expression`, `lookup`, `profile`); `math` (`MathBlock`); `params` (`Parameter`); `refs`.
+|-- enum `Origin` |Values |`declared`, `design-fixed`, `observed`, `computed`.
+|===
+
+[[reference-mapping]]
+==== References, provenance, and multilinguality
+
+[cols="1,1,2", options="header"]
+|===
+|Legacy form |Profile carrier |Notes
+
+|`ref <predicate> "<target>"` |`primmel::Ref` |`predicate`, `target`, `note`, `role` (enum `RefRole`: `provenance`, `citation`, `relation`). Facets accepting `ref` take `refs` cardinality 0..n.
+|`ref derives-from "<urn>#clause-..."` |`primmel::Ref` with `predicate = "derives-from"`, `role = "provenance"` |The canonical provenance form (MN 114 clause 14.3).
+|`corresponds <scheme> "..." { ... }` |`primmel::Correspondence` |`scheme`, `concept`, `projection` (map), `steers` (map).
+|`trust_ref <org> [key <id>]` |`primmel::TrustRef` |`organization`, `key`.
+|`text /id.field { spell <code> [via <sys>] "..." }` |`primmel::Text` |`id`, `spells` (`Spell`: `code`, `via`, `value`).
+|term alias family (`aliases`, `colloquial`, `abbreviations`, `deprecated`) |`primmel::TermAlias` |`family` (enum `AliasFamily`), `spelling` (ISO 24229 code or absent), `values`.
+|`spell` codes |String attribute values |The ISO 24229 spelling code grammar is checker-enforced (C89).
+|`ref cites "..."` |`primmel::Ref` with `predicate = "cites"`, `role = "citation"` |—
+|===
+
+[[profile-class-mapping]]
+==== Dotted and scoped names
+
+A legacy qualified reference `kind:id`, `package:kind:id`,
+`package:kind:id.column`, `kind:id:slot`, and the `:::` source hop are
+profile reference strings inside attributes (`ArgBinding.source`, `targets`,
+`refs.target`, and similar). The profile model declares the reference
+grammar as a `String` attribute constrained by the MN 114 name grammar
+(MN 114 clause 14.8); the checker resolves the names, not the parser. LML
+`ref:(path)` is the canonical reference form for references to LML instances
+declared in the same document; the string reference form is the semantic
+cross-reference that survives package composition. Both forms are canonical
+LML data.
+

@@ -1,0 +1,49 @@
+[[foreword]]
+== Foreword
+
+This document is the companion to MN 114, the Primmel Language Specification
+(v3). It specifies *Primmel as a canonical LML profile*: how every Primmel
+package is expressed as a canonical LutaML Model Language (LML) document, how
+the Primmel-greater constructs are declared as versioned profile classes in
+the reserved `primmel` namespace, how the PARG parser contract is restated
+around canonical LML interchange, and how existing `.prl` packages migrate.
+
+LML is the data-modelling substrate of Primmel (MN 114, clause 6.2). Before
+this edition, Primmel carried a bespoke surface syntax (`.prl`/`.mmel`) that
+claimed LML alignment but could not be read or emitted by an LML tool. This
+edition closes that gap at the specification level:
+
+* LML core grammar is unchanged. Primmel adds no language-specific keywords
+  to LML.
+* Primmel-native data-model constructs remain canonical LML.
+* Primmel-greater constructs become canonical LML profile classes, instances,
+  attributes, and references in the reserved namespace
+  `urn:primmel:vocab:` (prefix `primmel`), declared by the `primmel/1.0`
+  profile model.
+* Expressions, limits, checks, calculations, and quantities are structured
+  profile data; Primmel remains their semantic evaluator.
+* Foreign profiles (for example `selm:` and `selagraph:`) are preserved
+  losslessly and are delegated or refused explicitly.
+
+Document identity:
+
+[cols="1,3"]
+|===
+|Document |MN 115, Primmel as a Canonical LML Profile
+|Companion to |MN 114, Primmel Language Specification (v3)
+|Profile specified |`primmel/1.0` (the `primmel` LML profile)
+|Reserved namespace |`urn:primmel:vocab:` (prefix `primmel`)
+|Edition |1
+|Date |2027-01-01
+|Status |Draft, published for comment
+|===
+
+Revision note (2027-01-01). First edition. This document is issued to
+implement primmel/spec#107 (umbrella primmel/spec#108). It specifies the
+canonical LML profile contract normatively and restates the language
+specification's PARG, serialization, conformance, and migration clauses around
+canonical LML interchange. The profile version carried by this edition is
+`primmel/1.0`. The edition number of the specification, the release version
+numbers of the Primmel toolchain, and the start and end dates of the
+`.prl` deprecation window are owner decisions; this document names no release
+version and fixes no window date.

@@ -1,0 +1,52 @@
+// The composing package: the requirement binds the used package's
+// declaration across the uses edge — the three-part scoped reference.
+// Canonical LML profile document (MN 115).
+
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_composite {
+  uri "urn:primmel:package:acme-composite:"
+  prefix "acme-composite"
+}
+
+instance "e" primmel::Symbol {
+  type = "number"
+  quantity_kind = "mass"
+  unit = "g"
+  kind = "observable"
+  origin = "observed"
+}
+
+instance "/req/composite/indication" primmel::Requirement {
+  label = "The composed indication bound across the uses edge"
+  limits = [
+    instance primmel::Limit {
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "observable:e"
+          kind = "observable"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "acme-base:symbol:tolerance"
+          kind = "symbol"
+        }
+      ]
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+  ]
+  verification = instance primmel::Verification {
+    method = "testing"
+  }
+}

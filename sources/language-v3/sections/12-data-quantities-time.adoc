@@ -1,6 +1,23 @@
 [[data-quantities-time]]
 == Data, quantities, and time
 
+In the canonical LML profile (MN 115), the data-model layer is canonical
+LutaML Model Language: `class`, `enum`, `data_type`, and `primitive` are LML
+core declarations inside `models`; attributes are LML `attribute`
+declarations with `primmel::Datum` / `primmel::AttributeDefinition` profile
+companions for the datum facets (unit, quantity_kind, origin, scope,
+category, is_dimension, enum, irdi, derived); instances are LML `instance`
+declarations; registries, quantities, units, symbols, calculations, tables,
+terms, and measurements are `primmel::` profile classes
+(`primmel::DataRegistry`, `primmel::QuantityRegister`, `primmel::Symbol`,
+`primmel::Calculation`, `primmel::Table`, `primmel::Term`,
+`primmel::Measurement`, and the rest of MN 115 clause 7). Expressions are
+structured `primmel::Expression` values (`source` verbatim, optional
+`ExprNode` tree, `span`), and quantity values are `primmel::Quantity` /
+`primmel::QuantitySpec` values preserving the authored literal exactly.
+Primmel remains the semantic evaluator. The legacy syntax of this clause is
+the compatibility input for the migration lens (MN 115 clause 7).
+
 [[data-classes]]
 === Data classes, enumerations, and registries
 

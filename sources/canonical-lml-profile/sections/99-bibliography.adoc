@@ -1,0 +1,27 @@
+[[bibliography]]
+== Bibliography
+
+* [[LUTAML-LANG]] Ribose, _The LutaML Language Reference_ (RS 3001).
+The core LML syntax, semantics, canonical form, and serialization
+mappings. https://www.lutaml.com/
+* [[LUTAML-DECL]] Ribose, _LutaML LML — declarations reference_ (RS 3010).
+Mapping blocks, instance-type overrides, attribute defaults and nil
+policy, derived fields, grammar-backed string formats, and enum member
+payloads.
+* [[LUTAML-PATH]] Ribose, _LutaML Path_. The intra-model path discipline.
+* [[MMEL-SPEC]] Ribose, _MN 114: Primmel Language Specification_
+(language-v3, this repository, `sources/language-v3/`). The language
+whose constructs this profile maps.
+* [[PROFILE-MODEL]] Ribose, _The `primmel/1.0` profile model_ (canonical
+LML model package distributed with the profile; normative description in
+Annex A of this document).
+* [[RFC2119]] Bradner, S., _Key words for use in RFCs to Indicate
+Requirement Levels_, BCP 14, RFC 2119, March 1997.
+* [[RFC8174]] Leiba, B., _Ambiguity of Uppercase vs Lowercase in RFC 2119
+Key Words_, BCP 14, RFC 8174, May 2017.
+* [[ISO8601-1]] ISO 8601-1, _Date and time — Representations for
+information interchange — Part 1: Basic rules_.
+* [[ISO24229]] ISO 24229, _Information and documentation — Codes for
+written language conversion systems_.
+* [[OCL]] OMG, _Object Constraint Language_, Version 2.4, February 2014.
+Informative base notation of the OCL expression dialect.

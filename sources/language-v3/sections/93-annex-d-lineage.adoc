@@ -50,6 +50,19 @@ the verdict chain with the instance-parameter schema
 impact-graph export (the impact edge registry and the `impact-graph/1`
 projection, <<impact-graph,17.8>>), with their checker rules (C110 to
 C118)
+|Primmel v3.2 canonical LML profile
+|MN 115 (companion), 2027-01-01 revision
+|The canonical LML profile edition (primmel/spec#107, umbrella
+primmel/spec#108): every construct of this document is expressed as a
+canonical LutaML Model Language (LML) profile document (`.lml`); LML-native
+data-model constructs stay canonical LML; Primmel-greater constructs are
+`primmel:` profile classes in `urn:primmel:vocab:`; expressions, limits,
+checks, calculations, and quantities are structured profile data; the PARG
+contract accepts and emits canonical LML; foreign profiles (`selm:`,
+`selagraph:`) are preserved losslessly; the legacy `.prl`/`.mmel` surface
+is read through the compatibility reader during the owner-approved
+migration window and mapped by the MN 115 migration lens. No new construct
+keyword is added to LML.
 |===
 
 === The compatibility contract

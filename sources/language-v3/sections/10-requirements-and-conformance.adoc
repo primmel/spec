@@ -1,6 +1,18 @@
 [[requirements-and-conformance]]
 == Requirements and conformance
 
+In the canonical LML profile (MN 115), the requirement family is carried by
+the profile classes `primmel::Requirement`, `primmel::RequirementClass`,
+`primmel::ConformanceClass`, `primmel::ConformanceTest`,
+`primmel::Verdict`, `primmel::Limit`, `primmel::Check`, `primmel::Constraint`,
+`primmel::AcceptanceDecision`, `primmel::Form`, `primmel::Subform`, and
+`primmel::Provision`, instantiated in canonical LML. Expressions are
+`primmel::Expression` values, quantities are `primmel::Quantity` /
+`primmel::QuantitySpec` values, and binds/args are `primmel::ArgBinding`
+values; Primmel remains the semantic evaluator. The legacy syntax of this
+clause is the compatibility input for the migration lens (MN 115 clause 7
+maps every construct and facet; clause 12 defines the migration).
+
 [[requirement-construct]]
 === Requirement classes and requirements
 
@@ -804,6 +816,13 @@ binding composes with subforms).
 
 [[check-primitive]]
 === The check primitive
+
+In canonical LML each check is a `primmel::Check` instance:
+`inputs` (`primmel::TypedInput`), `expression` (`primmel::Expression`),
+`operator` (`ComparisonOperator` enum), `threshold` (`primmel::Threshold`),
+`kind` (`CheckKind`), `on_violation`, and `refs`; the legacy spellings
+below are the compatibility surface that folds into the same class
+(MN 115 clause 7 and 8).
 
 "Evaluate an expression and compare" is ONE construct. The surface
 spellings — a requirement's `limit { expression { ... } }`, an

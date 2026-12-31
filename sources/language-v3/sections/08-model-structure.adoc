@@ -1,12 +1,28 @@
 [[model-structure]]
 == Model structure
 
+This clause specifies the legacy `.prl` surface's top-level structure. The
+canonical LML profile (MN 115) restates the top-level shape around canonical
+LutaML Model Language (LML): every Primmel document is a canonical LML
+document carrying `lml "1.0"`, `require "primmel/1.0"`, and the reserved
+`primmel` namespace; Primmel-native data-model constructs are LML core
+constructs (`models`, `class`, `enum`, `data_type`, `attribute`, `instance`,
+`namespace`, `mapping`, `string_format`, `view`, `require`), and
+Primmel-greater constructs are `primmel::` profile class instances using
+only standard LML constructs. No Primmel-specific keyword is added to LML.
+The construct-by-construct mapping is normative in MN 115 clause 7; the
+profile manifest is a canonical LML `primmel::Profile` instance (MN 115
+clause 6); the package manifest is a canonical LML `primmel::Package`
+instance (MN 115 clause 10). The legacy top-level shape below is retained
+as the compatibility input for the migration lens and is not emitted by a
+canonical serializer.
+
 [[top-level-shape]]
 === Top-level shape
 
-A model text is a sequence of *declarations*. A declaration is either a
-special declaration (<<special-declarations,9.2>>) or a *construct
-declaration*:
+On the legacy surface, a model text is a sequence of *declarations*. A
+declaration is either a special declaration (<<special-declarations,9.2>>)
+or a *construct declaration*:
 
 [source,ebnf]
 ----
@@ -33,30 +49,56 @@ Declaration order is free. Conventionally a file opens with `root`,
 (<<package-layout,16.3>>); neither convention is a conformance
 requirement.
 
+In a canonical LML profile document the top level is closed: the `lml`
+prologue, `require` declarations (including `require "primmel/1.0"`),
+`namespace` declarations (the reserved `primmel` namespace with
+`uri "urn:primmel:vocab:"` and `prefix "primmel"`), LML core declarations
+inside `models`/`package`, and LML `instance`/`instances` declarations of
+`primmel::` profile classes (or preserved foreign-profile classes). A legacy
+top-level keyword in a canonical document is the diagnostic `PRFL-004`
+(MN 115 clause 9).
+
 [[special-declarations]]
 === Special declarations
 
+On the legacy surface:
+
 `root <id>`:: declares the top-level model identity. At most one is
-meaningful; a later `root` replaces the earlier.
+meaningful; a later `root` replaces the earlier. In canonical LML it maps
+to the LML `models <Name>` block name and the `primmel::Package` instance
+name.
 
 `version "<text>"`:: declares the model version. The declaration is
 accepted and not recorded in the model; it carries no conformance force.
-Packages carry their version in the manifest (<<package-manifest,9.3>>).
+Packages carry their version in the manifest (<<package-manifest,9.3>>). In
+canonical LML it maps to `primmel::Package.version` (and the LML `models`
+version where present).
 
 `metadata { ... }`:: the singleton metadata block. Facets: `title`,
 `shortname`, `author`, `schema`, `namespace`, `edition`, each a single
 value. `schema` is DECLARATIVE — the qualified bare token
 `schema primmel:0.1` (`<registry>:<version>`, no quotes); the quoted
 string form (`schema "Primmel 0.1"`) is retired prose and parses only
-through the migration window.
+through the migration window. In canonical LML it maps to `primmel::Package`
+attributes (`title`, `shortname`, `author`, `profile`, `namespace`,
+`edition`); `schema "primmel:1.0"` becomes `profile = "primmel/1.0"`.
 
 `package { ... }`:: the package manifest, a singleton block specified in
-<<package-manifest,9.3>>.
+<<package-manifest,9.3>>. In canonical LML the manifest is a canonical LML
+document declaring `instance "<id>" primmel::Package { ... }` (MN 115 clause
+10).
 
 [[package-manifest]]
 === The package manifest
 
-The manifest is the identity and composition head of a package. Its facets:
+On the legacy surface the manifest is the identity and composition head of a
+package. Its facets map to the `primmel::Package` profile class in canonical
+LML (MN 115 clause 7 and 10): the instance name is `id`; every facet is a
+profile attribute of the same canonical name (`title`, `version`, `language`,
+`kind`, `editions`, `baseUrn`, `uses`, `provides`, `requires`, `waives`,
+`manufacturer`, `product`, `maps_to`, `scheme_type`, `license_key`,
+`license_holder`, `default_spelling`, `spellings`, `description`/`definition`,
+`source`, `refs`). The legacy facets:
 
 [cols="1,1,3"]
 |===
@@ -172,7 +214,7 @@ declaration.
 [[parse-modes]]
 === Parse modes and forward compatibility
 
-Two parse modes exist:
+Two parse modes exist on the legacy surface:
 
 lenient (default):: an unrecognized top-level keyword is skipped; an
 unrecognized facet inside a known construct is skipped together with its
@@ -197,6 +239,15 @@ material absent and the known material intact. Authors of documents meant
 for one language version SHOULD validate in strict mode, so that a
 misspelt keyword is caught rather than skipped.
 
+In canonical LML profile documents (MN 115), forward compatibility is
+carried by the profile model, not by keyword skipping: the top level is
+closed (LML core constructs plus required-profile classes); an unknown
+top-level keyword in a canonical document is an error (`PRFL-004`,
+`PRFL-005`); a foreign-profile instance is preserved losslessly rather than
+skipped (MN 115 clause 13); and unknown attributes of a known profile class
+are `PRFL-006`. A lenient canonical parser MUST NOT silently drop a valid
+foreign-profile instance.
+
 [[namespace-declarations]]
 === Namespace declarations
 
@@ -212,13 +263,18 @@ serialization wire names (§15), scoping nothing in the model.
 A package may declare namespaces — named uri + prefix pairs, the LML
 surface (RS 3001 §Namespacing) — in its scope:
 
-[source,prl]
+[source,lml]
 ----
 namespace CeramicsNs {
   uri "http://example.com/ceramics"
   prefix "cer"
 }
 ----
+
+In canonical LML this is exactly the LML `namespace` declaration (a
+Primmel-native construct). The reserved Primmel profile namespace is declared
+with the fixed values `uri "urn:primmel:vocab:"` and `prefix "primmel"`; a
+conflicting declaration is `PRFL-002` (MN 115 clause 5.2).
 
 Rules:
 

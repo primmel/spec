@@ -1,6 +1,16 @@
 [[lexical-structure]]
 == Lexical structure
 
+This clause specifies the lexical structure of the legacy `.prl` surface.
+The canonical LML profile document (MN 115) uses the LutaML Model Language
+lexical rules (RS 3001): the `lml "1.0"` prologue, `require`, `namespace`,
+`models`/`class`/`enum`/`data_type`/`attribute`/`instance`/`mapping`/
+`string_format`/`view`, LML blocks, single- and double-quoted strings with
+their two escapes, and LML comments. The expression grammar of this clause
+is the dialect carried inside `primmel::Expression.source` (MN 115 clause 8);
+it is never a top-level canonical syntax. A canonical document carries no
+legacy top-level keyword (MN 115 `PRFL-004`).
+
 [[characters-and-whitespace]]
 === Characters and whitespace
 
@@ -78,7 +88,15 @@ texts in the ISO 8601 formats specified in <<time-primitives,13.6>>.
 [[embedded-expressions]]
 === Embedded expressions
 
-An expression payload has two carriers. The quoted carrier is written
+In the canonical LML profile (MN 115), every expression is a structured
+`primmel::Expression` profile value carrying a `dialect` (closed enum:
+`ocl`, `asciimath`, `latex`, `unicodemath`, `mathml`, `omml`, `plurimath`),
+the verbatim `source` text, an optional structured `body` tree
+(`primmel::ExprNode`), and a `span`. Primmel remains the semantic evaluator;
+LML carries the expression as data. The expression grammar below is the OCL
+dialect (`dialect = "ocl"`) of that structured value.
+
+On the legacy `.prl` surface an expression payload has two carriers. The quoted carrier is written
 with the `ocl{ ... }` marker:
 
 [source,prl]
@@ -112,6 +130,10 @@ mix in one facet: the value's shape is the carrier decision. The quoted
 payload remains opaque text to a conforming parser, bound by the
 consuming program; the inline block is the language's own expression
 syntax and carries the resolution doctrine of <<limit-expressions,11.1.4>>.
+In the canonical LML profile both carriers map to the same
+`primmel::Expression` value (`dialect = "ocl"`, `source` verbatim from the
+carrier, optional `body` tree and `span`); the legacy carrier spelling is
+not emitted canonically.
 
 [[bracket-lists]]
 === Balanced bracket lists

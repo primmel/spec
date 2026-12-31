@@ -1,0 +1,37 @@
+[[normative-references]]
+== Normative references
+
+The following documents are referred to in the text in such a way that some
+or all of their content constitutes requirements of this document. For dated
+references, only the edition cited applies. For undated references, the
+latest edition of the referenced document (including any amendments)
+applies.
+
+* <<LUTAML-LANG>>, _The LutaML Language Reference_ (RS 3001): the core syntax
+  and semantics of LML — language version, declarations, arguments, blocks,
+  packages, classes, attributes, enumerations, instances, serialization
+  mappings, namespaces, require, and the canonical form.
+* <<LUTAML-DECL>>, _LutaML LML — declarations reference_ (RS 3010): mapping
+  blocks, instance-type overrides, attribute defaults and nil policy, derived
+  fields, grammar-backed string formats, and enum member payloads.
+* <<LUTAML-PATH>>, _LutaML Path_: the intra-model path discipline cited where
+  a profile attribute carries an internal navigation (informative where this
+  document defines its own reference grammar).
+* <<MMEL-SPEC>>, _MN 114: Primmel Language Specification_ (language-v3, this
+  repository): the language whose constructs this profile maps, including the
+  construct registry of Annex A, the checker catalog of Annex B, and the LML
+  alignment of Annex F.
+* <<PROFILE-MODEL>>, _The `primmel/1.0` profile model_ (canonical LML model
+  package distributed with the profile, described normatively in Annex A of
+  this document): the class, enum, data type, attribute, and reference
+  declarations in `urn:primmel:vocab:`.
+* <<RFC2119>>, _Key words for use in RFCs to Indicate Requirement Levels_,
+  BCP 14, RFC 2119, March 1997.
+* <<RFC8174>>, _Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words_,
+  BCP 14, RFC 8174, May 2017.
+* <<ISO8601-1>>, ISO 8601-1, _Date and time — Representations for information
+  interchange — Part 1: Basic rules_. Used for the ISO 8601 values of the
+  profile data types (`DateTime`, `Time`, `Duration`).
+* <<ISO24229>>, ISO 24229, _Information and documentation — Codes for written
+  language conversion systems_. Used by spelling codes carried as profile
+  attribute values.

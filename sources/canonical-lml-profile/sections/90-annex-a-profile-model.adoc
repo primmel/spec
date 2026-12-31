@@ -1,0 +1,232 @@
+[[profile-model-annex]]
+== Annex A (normative): The `primmel/1.0` profile model
+
+This annex is the normative description of the `primmel/1.0` profile model.
+The profile model is a canonical LML model package distributed with the profile;
+it declares the reserved namespace and every profile class, enum, and data type in
+ordinary LML. Its manifest instance is specified in clause <<profile-manifest,6>>.
+
+=== Model head
+
+[source,lml]
+----
+lml "1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+models Primmel {
+  (* profiles classes, enums, and data types below *)
+}
+----
+
+Every class declared below is in namespace `primmel::` (IRI
+`urn:primmel:vocab:<ClassName>`). Enums are declared with `enum`; profile
+attribute types that name a model class use the unqualified class name; a
+reference to an instance of a profile class uses the LML `ref:(...)` form or
+the MN 114 qualified-reference string form. The `base` class of a profile class
+is `primmel::Object` (a class declaring the common attributes `id`, `label`,
+`definition`, `refs`, `span`, `extensions`); a class that names `extends`
+inherits its base attributes.
+
+=== Supporting classes
+
+The supporting classes are shared by the construct classes. Their names and
+attributes are normative; the construct classes of the next table use them as
+attribute types.
+
+[cols="1,1,4", options="header"]
+|===
+|Profile class |Kind |Attributes
+
+|`primmel::Profile` |manifest |`name`, `version`, `namespace`, `prefix`, `uri`, `lml`, `evaluator`, `constructs`, `requires`, `capabilities`, `status`, `definition`
+|`primmel::ConstructDescriptor` |manifest |`keyword`, `name`, `kind` (`ConstructKind`), `since`, `status`, `replaced_by`
+|`primmel::ConstructKind` |enum |`native`, `profile`, `special`
+|`primmel::Evaluator` |manifest |`name`, `role`, `capabilities`, `foreign`, `uri`
+|`primmel::ProfileCapability` |manifest |`id`, `description`, `required`
+|`primmel::Ref` |reference |`predicate`, `target`, `role` (`RefRole`), `note`, `span`
+|`primmel::RefRole` |enum |`provenance`, `citation`, `relation`
+|`primmel::SourceSpan` |provenance |`file`, `line`, `column`, `length`, `offset`, `end_offset`, `end_line`, `end_column`
+|`primmel::Expression` |expression |`dialect` (`ExpressionDialect`), `source`, `body` (`ExprNode`), `span`, `bindings` (`ArgBinding`), `extensions`
+|`primmel::ExpressionDialect` |enum |`ocl`, `asciimath`, `latex`, `unicodemath`, `mathml`, `omml`, `plurimath`
+|`primmel::ExprNode` |expression |`kind` (`ExprNodeKind`), `value`, `literal_type`, `name`, `path`, `operator`, `left`, `right`, `condition`, `then_branch`, `else_branch`, `callee`, `arguments`, `iterator`, `parameter`, `body`, `source`, `span`
+|`primmel::ExprNodeKind` |enum |`literal`, `path`, `call`, `unary`, `binary`, `conditional`, `navigation`, `list`, `map`, `lambda`, `opaque`
+|`primmel::Limit` |limit |`id`, `args` (`ArgBinding`), `guard` (`Expression`), `assertion` (`Expression`), `modality` (`Modality`), `relative_to`, `notes`, `quantity` (`QuantitySpec`), `accepts` (`VerdictBinding`), `acceptance` (`AcceptanceDecision`), `discrepancy`, `refs`
+|`primmel::ArgBinding` |limit |`name`, `source`, `kind` (`ArgSourceKind`), `column`
+|`primmel::ArgSourceKind` |enum |`symbol`, `table`, `datum`, `verdict`, `attribute`, `observable`, `self`, `process`, `member`, `calculation`, `package`
+|`primmel::VerdictBinding` |limit |`verdict`, `op`, `limit`, `discrepancy`
+|`primmel::AcceptanceDecision` |decision |`rule` (`AcceptanceRule`), `guard_band` (`GuardBand`), `criterion`, `uncertainty`, `statistics`
+|`primmel::GuardBand` |decision |`kind`, `value`
+|`primmel::Check` |check |`id`, `kind` (`CheckKind`), `inputs` (`TypedInput`), `expression` (`Expression`), `operator` (`ComparisonOperator`), `threshold` (`Threshold`), `on_violation`, `description`, `refs`
+|`primmel::CheckKind` |enum |`boolean`, `comparison`, `acceptance_criteria`, `precondition`, `invariant`, `pass_fail`, `run_validity`
+|`primmel::ComparisonOperator` |enum |`eq`, `ne`, `lt`, `lte`, `gt`, `gte`
+|`primmel::TypedInput` |check |`name`, `type`, `unit`, `quantity_kind`, `range` (`Range`), `default`
+|`primmel::Threshold` |check |`symbol`, `value` (`Quantity`)
+|`primmel::Calculation` |calculation |`id`, `inputs` (`CalculationInput`), `output` (`CalculationOutput`), `form` (`CalculationForm`), `math` (`MathBlock`), `expression` (`Expression`), `lookup`, `profile`, `params` (`Parameter`), `refs`
+|`primmel::CalculationForm` |enum |`math`, `expression`, `lookup`, `profile`
+|`primmel::CalculationInput` |calculation |`name`, `type`, `unit`, `quantity_kind`, `range` (`Range`), `default`, `enum_values`, `symbol`, `description`
+|`primmel::CalculationOutput` |calculation |`name`, `type`, `unit`, `quantity_kind`, `range` (`Range`), `symbol`, `description`
+|`primmel::MathBlock` |calculation |`notation` (`MathNotation`), `formula`, `formula_tree` (`ExprNode`), `span`
+|`primmel::MathNotation` |enum |`asciimath`, `latex`, `unicodemath`, `mathml`, `omml`, `plurimath`
+|`primmel::Quantity` |quantity |`value`, `unit`, `quantity_kind`, `uncertainty`, `tolerance`, `origin` (`Origin`), `span`
+|`primmel::QuantitySpec` |quantity |`quantity_kind`, `unit`, `range` (`Range`), `default`, `enum_values`, `symbol`
+|`primmel::Range` |quantity |`min`, `max`
+|`primmel::Origin` |enum |`declared`, `design-fixed`, `observed`, `computed`
+|`primmel::QuantityKind` |register |`id`, `dimensions`, `si_unit`, `description`
+|`primmel::Unit` |register |`id`, `symbol`, `label`, `kind`, `factor`, `offset`, `spelling_variants`, `unitsdb`
+|`primmel::RenderHint` |symbol |`notation`, `glyph`
+|`primmel::DimensionValue` |dimension |`id`, `label`, `description`, `payload`, `payload_class`, `implies`, `term_ref`, `refs`
+|`primmel::Edition` |package |`id`, `status` (`EditionStatus`), `validity` (`ValidityWindow`), `supersedes`, `replaces`, `superseded_by`, `baseUrn`
+|`primmel::ValidityWindow` |package |`from`, `to`
+|`primmel::Use` |package |`id`, `edition`
+|`primmel::PackageKind` |enum |`core`, `module`, `rec`, `product_reference`, `certification_program`
+|`primmel::EditionStatus` |enum |`current`, `preview`, `superseded`, `withdrawn`
+|`primmel::MapEntry` |mapping |`source`, `target`, `description`, `justification`, `coverage`
+|`primmel::MapSet` |mapping |`id`, `mappings`, `coverage`
+|`primmel::ModelMapping` |mapping |`context`, `target`, `map_set`
+|`primmel::SourceFragment` |fragment |`document`, `clause`, `fragment`, `sentences`
+|`primmel::Sentence` |fragment |`id`, `text`, `normative`, `modality`
+|`primmel::Locator` |workspace |`id`, `scheme` (`LocatorScheme`), `path`, `registry`, `repo`, `ref`, `auth`
+|`primmel::Workspace` |workspace |`id`, `records`
+|`primmel::WorkspaceRecord` |workspace |`id`, `registry`, `values`, `provenance`
+|`primmel::Allowlist` |metadata |`entries`, `budgets`
+|`primmel::Policy` |policy |`id`, `label`, `description`, `governs`, `default_posture`, `rules` (`PolicyRule`), `refs`
+|`primmel::PolicyRule` |policy |`id`, `kind` (`PolicyRuleKind`), `action`, `artifact`, `constraints` (`Expression`)
+|`primmel::Dataspace` |dataspace |`id`, `label`, `description`, `participant_classes`, `artifact_classes`, `policies`, `default_policy`, `trust_anchors`, `compatible_with`, `refs`
+|`primmel::TrustRef` |reference |`organization`, `key`
+|`primmel::Correspondence` |reference |`scheme`, `concept`, `projection`, `steers`
+|`primmel::Step` |process |`id`, `kind` (`StepKind`), `label`, `role`, `read`, `write`, `capture`, `wait`, `fires`, `calls`, `signature`, `binding`, `inputs`, `outputs`, `timer_type`, `catch`, `condition`, `refs`
+|`primmel::FlowEdge` |process |`from`, `to`, `when` (`Expression`), `description`, `default`
+|`primmel::State` |state |`id`, `label`
+|`primmel::Transition` |state |`id`, `from`, `to`, `action`, `guard` (`Expression`), `cascades` (`Cascade`)
+|`primmel::Cascade` |state |`target`, `set`, `where`, `create`, `via`, `action`
+|`primmel::Field` |form |`id`, `type`, `label`, `bind`, `unit`, `quantity_kind`, `symbol`, `verdict`, `targets`, `dimension`, `enum`, `pattern`, `required`, `required_when`, `default`, `values`, `evaluation`, `measurement_method`, `items`, `min_items`, `max_items`, `min`, `max`, `subform_ref`, `binding`, `calculation`, `description`, `refs`
+|`primmel::Parameter` |requirement |`name`, `type`, `description`, `unit`, `default`, `range` (`Range`), `enum_values`, `bind`
+|`primmel::TermAlias` |term |`family` (`AliasFamily`), `spelling`, `values`
+|`primmel::AliasFamily` |enum |`aliases`, `colloquial`, `abbreviations`, `deprecated`
+|`primmel::Precondition` |run |`id`, `check` (`Expression`), `description`, `on_violation`
+|`primmel::Run` |run |`performed_by`, `store`, `trajectory`, `inputs`
+|`primmel::Gate` |process |`entries` (`GateEntry`)
+|`primmel::Signature` |process |`inputs`, `outputs`
+|`primmel::Datum` |datum |`id`, `attribute`, `type`, `unit`, `quantity_kind`, `origin`, `scope`, `render`, `refs`
+|`primmel::AttributeDefinition` |datum |extends `Datum`; `category`, `is_dimension`, `enum`, `irdi`, `derived` (`Expression`)
+|`primmel::DataClass` |class |`name`, `registerable`, `extends`
+|`primmel::ViewProfile` |view |`against`, `roles`, `visible`, `description`
+|===
+
+=== Construct classes
+
+One profile class exists for every Primmel-greater construct of the MN 114
+Annex A registry. The LML-native constructs (`class`, `enum`, `namespace`,
+`mapping`, `string_format`, `instance`) have no construct class of their own;
+their companion classes (`DataClass`, `Datum`, `AttributeDefinition`,
+`ViewProfile`) are listed by the supporting table and the mapping table.
+
+[cols="1,1,4", options="header"]
+|===
+|Profile class |Source construct keyword |Attributes
+
+|`primmel::ActivityArchetype` |`activity_archetype` |`label`, `definition`, `parent`, `clause`
+|`primmel::ApplicationDeclaration` |`application_declaration` |`documents` (`Document`), `refs`
+|`primmel::Approval` |`approval` |`label`, `actor`, `modality`, `approve_by`, `approval_record`, `refs`
+|`primmel::ArtifactDefinition` |`artifact_definition` |`label`, `definition`, `content_contract` (`ContentContract`), `produced_when`, `retention`, `contract_from`, `refs`
+|`primmel::ArtifactInstance` |`artifact_instance` |`of`, `produced_at`, `by`, `content` (`Entry`), `provenance`
+|`primmel::Aspect` |`aspect` |`id`, `family` (enum `AspectFamily`), `label`, `target`, `level`, `conditions` (Expression), `statement`, `verified_by`, `refs`
+|`primmel::Attestation` |`attestation` |`subject`, `promises`, `basis` (`Basis`), `authority` (`Authority`), `statement`, `limits`, `claims` (`Claim`)
+|`primmel::AttributeDefinition` |`attribute_definition` |`attribute` (LML ref), `category`, `is_dimension`, `enum`, `irdi`, `derived` (Expression), `origin`, `scope`, `unit`, `quantity_kind`
+|`primmel::Behavior` |`behavior` |`id`, `kind`, `stimulus`, `response`, `realized_by`, `verified_by`, `refs`
+|`primmel::Calculation` |`calculation` |`id`, `inputs` (`CalculationInput`), `output` (`CalculationOutput`), `form` (enum `CalculationForm`), `math` (`MathBlock`), `expression` (Expression), `lookup`, `profile`, `params` (`Parameter`), `refs`
+|`primmel::CalculationContext` |`calculation_context` |`id`, `label`, `calculations`, `parameters`, `refs`
+|`primmel::Canvas` |`canvas` |`id`, `label`, `refs`
+|`primmel::Capability` |`capability` |`id`, `label`, `description`, `abstract`, `extends`, `requires`, `has_parameters`, `satisfies_requirements`, `verified_by_tests`
+|`primmel::CertificateTemplate` |`certificate_template` |`id`, `identifier_format`, `label_pattern`, `sections`, `characteristics`, `refs`
+|`primmel::Check` |`check` |`id`, `kind` (enum `CheckKind`), `inputs` (`TypedInput`), `expression` (Expression), `operator` (enum `ComparisonOperator`), `threshold` (`Threshold`), `on_violation`, `description`, `refs`
+|`primmel::Comment` |`comment` |`author`, `message`, `on`, `reply_to`, `resolved`, `timestamp`
+|`primmel::CommonTestCondition` |`common_test_condition` |`title`, `description`, `refs`
+|`primmel::CompetenceKind` |`competence_kind` |`id`, `label`, `description`, `refs`
+|`primmel::ConformanceClass` |`conformance_class` |`id`, `title`, `target`, `subject`, `applicability`, `guidance`, `refs`
+|`primmel::ConformanceTest` |`conformance_test` |`id`, `label`, `type`, `targets`, `test_subject`, `variables` (`Variable`), `observables`, `preconditions` (`Precondition`), `design`, `procedure` (`Step`), `instances`, `acceptance` (`AcceptanceDecision`), `result_forms`, `produces_artifacts`, `report_rows`, `reference_materials`, `required_competence`, `run` (`Run`), `checks` (`Check`), `refs`
+|`primmel::ConnectorProfile` |`connector_profile` |`id`, `protocol`, `description`, `refs`
+|`primmel::Constraint` |`constraint` |`id`, `label`, `stereotype`, `check` (`Check`), `on_violation`, `violation_meaning`, `refs`
+|`primmel::DataRegistry` |`data_registry` |`id`, `title`, `data_class`, `refs`
+|`primmel::Dataspace` |`dataspace` |`id`, `label`, `description`, `participant_classes`, `artifact_classes`, `policies`, `default_policy`, `trust_anchors`, `compatible_with`, `refs`
+|`primmel::Datum` |`datum` |`attribute` (LML ref), `type`, `unit`, `quantity_kind`, `origin`, `scope`, `render`
+|`primmel::DecisionRule` |`decision_rule` |`id`, `label`, `conditions`, `outcome`, `refs`
+|`primmel::DeclarationGate` |`declaration_gate` |`id`, `label`, `declarations`, `statuses`, `refs`
+|`primmel::DeclarationKind` |`declaration_kind` |`id`, `label`, `description`, `refs`
+|`primmel::Dimension` |`dimension` |`id`, `label`, `scope`, `description`, `cardinality` (enum `DimensionCardinality`), `label_separator`, `values` (`DimensionValue`), `values_of`, `refs`
+|`primmel::DiscrepancyRecord` |`discrepancy_record` |`id`, `summary`, `sources`, `resolution` (enum `DiscrepancyResolution`), `rationale`, `status` (enum `DiscrepancyStatus`)
+|`primmel::DocumentModule` |`document_module` |`id`, `label`, `namespace`, `refs`
+|`primmel::DocumentPrecedence` |`document_precedence` |`id`, `governing`, `governed`, `rule`, `refs`
+|`primmel::Dual` |`dual` |`id`, `attribute`, `designed` (`Quantity`), `exhibited` (`Quantity`)
+|`primmel::EndEvent` |`end` |`id`, `label`, `refs`
+|`primmel::EvaluationDimensions` |`evaluation_dimensions` |`id`, `label`, `dimensions`, `refs`
+|`primmel::EvaluationProfile` |`evaluation_profile` |`id`, `label`, `preset`, `refs`
+|`primmel::ExclusiveGateway` |`exclusive_gateway` |`id`, `label` (a `Step` with `kind = gateway`)
+|`primmel::Figure` |`figure` |`id`, `src`, `title`
+|`primmel::Form` |`form` |`id`, `label`, `data_class`, `conformance_process`, `header`, `section`, `scope`, `dimensions`, `requirements`, `references`, `applicability`, `instances`, `constraints`, `tables`, `calculation_context`, `report_rows`, `run_inputs`, `fields` (`Field`), `checks` (`Check`), `refs`
+|`primmel::FormulaNote` |`formula_note` |`id`, `label`, `formula`, `refs`
+|`primmel::FrameworkDocument` |`framework_document` |`id`, `title`, `clauses`, `refs`
+|`primmel::GovernanceOrgan` |`governance_organ` |`id`, `label`, `role`, `refs`
+|`primmel::IdentitySlot` |`identity_slot` |`id`, `label`, `type`, `surfaces`, `definition`, `optional`, `refs`
+|`primmel::InformativeAnnex` |`informative_annex` |`id`, `label`, `refs`
+|`primmel::Instrument` |`instrument` |`id`, `extends`, `definition`, `dimensions`, `family_criteria`, `family_defaults`, `model_group`, `refs`
+|`primmel::Invariant` |`invariant` |`id`, `statement`, `severity`, `applies_to`, `enforcement`
+|`primmel::LabSelectionCriterion` |`lab_selection_criterion` |`id`, `label`, `criterion`, `refs`
+|`primmel::Link` |`link` |`id`, `kind` (enum `LinkKind`), `title`, `description`, `target`, `url`, `path`, `namespace`
+|`primmel::Locator` |`locator` |`id`, `scheme` (enum `LocatorScheme`), `path`, `registry`, `repo`, `ref`, `auth`
+|`primmel::MapProfile` |`map_profile` |`id`, `description`, `mappings` (`MapEntry`), `coverage`, `refs`
+|`primmel::Measurement` |`measurement` |`id`, `type` (enum `MeasurementType`), `definition`, `derivation` (Expression), `refs`
+|`primmel::Monitor` |`monitor` |`id`, `over`, `triggers`, `evaluate`, `emit`, `escalate`, `refs`
+|`primmel::Note` |`note` |`id`, `type` (enum `NoteType`), `message`, `references`, `discrepancy`
+|`primmel::PartAnnex` |`part_annex` |`id`, `label`, `part`, `refs`
+|`primmel::ParticipantKind` |`participant_kind` |`id`, `label`, `description`, `refs`
+|`primmel::Passport` |`passport` |`id`, `upi` (`Upi`), `carrier` (`Carrier`), `public`, `restricted`, `authority`
+|`primmel::Policy` |`policy` |`id`, `label`, `description`, `governs`, `default_posture`, `rules` (`PolicyRule`), `refs`
+|`primmel::Predicate` |`predicate` |`id`, `kind`, `description`, `subject_kinds`, `target_kinds`, `resolution`, `inverse`, `transitive`, `symmetric`
+|`primmel::Process` |`process` |`id`, `label`, `actor`, `modality`, `signature` (`Signature`), `invariants`, `gates` (`Gate`), `executor`, `registers`, `state`, `instances`, `does` (`ProcessBody`), `child_composition`, `activity_kind`, `segregation`, `reference_data_registry`, `output`, `validate_provision`, `subprocess`, `links`, `note`, `table`, `figure`, `refs`
+|`primmel::PromiseSet` |`promise_set` |`id`, `promises` (`Promise`), `refs`
+|`primmel::Provision` |`provision` |`id`, `condition`, `modality` (enum `Modality`), `refs`
+|`primmel::QuantityRegister` |`quantity_register` |`id`, `kinds` (`QuantityKind`), `units` (`Unit`)
+|`primmel::ReferenceMaterial` |`reference_material` |`id`, `identity_fields`, `constraints`, `evidence`, `override`, `kind`, `type`, `unit`, `required`, `on_violation`, `rule`
+|`primmel::Requirement` |`requirement` |`id`, `label`, `definition`, `binds_to`, `subjects`, `parameters` (`Parameter`), `limits` (`Limit`), `applicability`, `channel`, `obligation`, `verification` (`Verification`), `dependencies`, `check` (`Check`), `discrepancy`, `refs`
+|`primmel::RequirementClass` |`requirement_class` |`id`, `label`, `subject`, `guidance`, `parameters` (`Parameter`), `limits` (`Limit`), `requirements`, `applicability`, `refs`
+|`primmel::Role` |`role` |`id`, `label`, `description`, `refs`
+|`primmel::SampleSelectionRule` |`sample_selection_rule` |`id`, `label`, `rule`, `refs`
+|`primmel::SchemeActivityKind` |`scheme_activity_kind` |`id`, `label`, `description`, `refs`
+|`primmel::SchemeDefinition` |`scheme_definition` |`id`, `label`, `description`, `refs`
+|`primmel::SchemeLifecycle` |`scheme_lifecycle` |`id`, `label`, `stages`, `refs`
+|`primmel::SchemeType` |`scheme_type` |`id`, `label`, `iso_iec_17067`, `refs`
+|`primmel::SignalCatchEvent` |`signalcatch` |`id`, `label`, `refs`
+|`primmel::SpecimenGovernanceRule` |`specimen_governance_rule` |`id`, `label`, `rule`, `refs`
+|`primmel::StartEvent` |`start` |`id`, `label`, `refs`
+|`primmel::StateMachine` |`state_machine` |`id`, `kind` (enum `StateMachineKind`), `initial`, `states` (`State`), `transitions` (`Transition`), `refs`
+|`primmel::Subform` |`subform` |`id`, `parameters` (`Parameter`), `type`, `default`, `mapping`, `fields` (`Field`), `refs`
+|`primmel::Subject` |`subject` |`id`, `extends`, `is` (`SubjectIs`), `has` (`SubjectHas`), `does` (`SubjectDoes`), `definition`, `refs`
+|`primmel::Symbol` |`symbol` |`id`, `type` (enum `SymbolType`), `label`, `definition`, `unit`, `quantity_kind`, `values`, `series`, `kind`, `origin` (enum `Origin`), `renders` (`RenderHint`), `attribute`, `calculation`, `profile`, `refs`
+|`primmel::Table` |`table` |`id`, `columns` (`TableColumn`), `profiles`, `rows` (`TableRow`), `dimension`, `overrides`, `binding`, `refs`
+|`primmel::Term` |`term` |`id`, `label`, `definition`, `symbol`, `part_of_speech`, `aliases` (`TermAlias`), `form_type`, `language`, `note`, `scope_note`, `section`, `see_also`, `vocab_ref`, `vocab_term`, `overlay`, `refs`
+|`primmel::TestPointSet` |`test_point_set` |`id`, `anchor`, `points`, `min_points`, `fraction`, `offset`, `repetitions_per_point`, `rule`, `cardinality`, `refs`
+|`primmel::TestReportChecklist` |`test_report_checklist` |`id`, `entries` (`ChecklistEntry`), `refs`
+|`primmel::TestReportSkeleton` |`test_report_skeleton` |`id`, `sections` (`ReportSection`), `refs`
+|`primmel::TestSequence` |`test_sequence` |`id`, `steps` (`SequenceStep`), `sample_applicability`, `refs`
+|`primmel::Text` |`text` |`id`, `spells` (`Spell`), `refs`
+|`primmel::TimerEvent` |`timer` |`id`, `label`, `refs`
+|`primmel::UncertaintyBudget` |`uncertainty_budget` |`id`, `target`, `coverage` (`CoverageFactor`), `components` (`BudgetComponent`)
+|`primmel::Measurement` |`variable` |`id`, `label`, `refs`
+|`primmel::Verdict` |`verdict` |`id`, `symbol`, `behavior`, `quantity` (`QuantitySpec`), `derive` (Expression), `inputs`, `series_reduction` (enum `SeriesReduction`), `acceptance` (`AcceptanceDecision`), `refs`
+|`primmel::VerificationPathway` |`verification_pathway` |`id`, `label`, `pathway`, `refs`
+|`primmel::ViewProfile` |`view_profile` |`against`, `roles`, `visible`, `description`
+|===
+
+=== Completeness
+
+The construct classes of this annex, together with the LML-native carriers of
+clause <<construct-mapping,7>>, cover all 97 construct keywords of the MN 114
+Annex A registry, the four special declarations (`root`, `version`, `metadata`,
+`package`), and every registered alias. A construct keyword with no mapping or
+profile class is a defect of this specification; the conformance suite checks
+this completeness mechanically (`annex-a --check` against the profile manifest
+`constructs` list).

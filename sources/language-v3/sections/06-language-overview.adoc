@@ -171,9 +171,15 @@ provenance, attestations and the certificate lineage), the validation
 plane (verdicts and their chains, conformance tests and their
 executable programs), the quantity and duality discipline, the
 power-type modelling relationships, and the composition and edition
-machinery of packages. Annex A records, for every construct, its
-basis and mode; a construct without a stated basis is a defect of
-this specification.
+machinery of packages. In the canonical LML profile (MN 115) this
+added vocabulary is declared as `primmel::` profile classes in the
+reserved namespace `urn:primmel:vocab:`, instantiating standard LML
+constructs; the LML-native data constructs remain canonical LML, and
+the profile's expressions, limits, checks, calculations, and
+quantities are structured profile data evaluated by Primmel.
+Annex A records, for every construct, its basis and mode; the canonical
+LML carrier of every construct is mapped in MN 115 clause 7; a construct
+without a stated basis is a defect of this specification.
 
 The discipline the basis imposes: where LutaML or MMEL defines the
 semantics, this specification cites and conforms — it never
@@ -229,8 +235,11 @@ B>>). The tier law has two named consequences: the *anchoring rule*
 === Packages and the five package kinds
 
 The unit of publication and reuse is the *package*: one directory holding a
-manifest and content files (<<package-layout,16.3>>). A manifest declares
-exactly one package kind when it declares one:
+manifest and content files (<<package-layout,16.3>>). In canonical LML the
+manifest is a canonical LML document declaring one `primmel::Package`
+instance (MN 115 clause 10), with the package kind as its `kind` attribute
+(the enum `PackageKind`). A manifest declares exactly one package kind when
+it declares one:
 
 [cols="1,3"]
 |===
@@ -273,33 +282,54 @@ A Primmel workspace is made of the following artifact kinds:
 |===
 |Extension |Kind |Purpose
 
-|`.prl`
+|`.lml`
 |file
-|A model text: the core artifact. Plain text, UTF-8. The `.mmel`
-extension is the legacy spelling, accepted everywhere `.prl` is
-(<<annex-d-lineage,Annex D>>).
+|The canonical Primmel model text: a canonical LutaML Model Language (LML)
+profile document — canonical LML carrying `lml "1.0"`, `require
+"primmel/1.0"`, the reserved `primmel` namespace, and `primmel::` profile
+instances for Primmel-greater constructs (MN 115). Plain text, UTF-8.
+
+|`.prl`
+|legacy file
+|The legacy-surface model text of this document's clauses 8–20. Read
+through the compatibility reader during the owner-approved migration window
+(MN 115 clause 12); never emitted by a canonical serializer. The `.mmel`
+extension is the legacy v2 spelling, accepted everywhere `.prl` is
+(<<annex-d-lineage,Annex D>>). Canonical content files use `.lml`.
 
 |`package.primmel`
 |file
 |The package manifest: the only required file of a package
-(<<package-manifest,9.3>>).
+(<<package-manifest,9.3>>). Canonical content: a canonical LML document
+declaring one `primmel::Package` instance (MN 115 clause 10).
 
 |`.prm`
 |file
-|A Primmel Map: a JSON mapping between two models, versioned independently
-of the models it links (<<prm-format,16.4>>).
+|A Primmel Map: the standalone mapping artifact, versioned independently of
+the models it links (<<prm-format,16.4>>). Canonical LML form:
+`primmel::ModelMapping`; legacy JSON is read as an alias during the
+migration window.
 
 |`.prd`
 |payload
 |Clause-level extracts of a source standard, consumed by the text-coverage
-audit as sentence payloads (<<coverage-audits,17.5>>). Consumer-side
-format; informative here.
+audit as sentence payloads (<<coverage-audits,17.5>>). Canonical LML form:
+`primmel::SourceFragment` documents; consumer-side format is informative
+here.
 
 |`.pws/`
 |directory
-|A Primmel Workspace: runtime records produced when a model runs.
-Consumer-side format; informative here.
+|A Primmel Workspace: runtime records produced when a model runs. Canonical
+LML form: `primmel::Workspace` / `primmel::WorkspaceRecord` documents;
+consumer-side format is informative here.
 |===
+
+The canonical LML profile architecture, the construct-by-construct
+mapping, the profile model, the profile manifest, the PARG contract, the
+canonical form, the migration lens, and foreign-profile preservation are
+specified in the companion part MN 115, _Primmel as a Canonical LML
+Profile_. Where this document and MN 115 overlap on the canonical LML
+interchange, MN 115 governs.
 
 [[reference-implementation-models]]
 === Reference models, implementation models, and mapping

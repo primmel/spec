@@ -1,6 +1,17 @@
 [[processes]]
 == Processes
 
+In the canonical LML profile (MN 115), processes and their parts are profile
+instances: `primmel::Process`, `primmel::Step` (with subclasses
+`primmel::StartEvent`, `primmel::EndEvent`, `primmel::TimerEvent`,
+`primmel::SignalCatchEvent`, `primmel::ExclusiveGateway`), `primmel::FlowEdge`,
+`primmel::StateMachine`, `primmel::State`, `primmel::Transition`,
+`primmel::Cascade`, `primmel::Role`, `primmel::Approval`,
+`primmel::Canvas` (deprecated carrier, warn C154), `primmel::MapProfile`,
+and `primmel::ViewProfile`; expressions (guards, conditions, checks) are
+`primmel::Expression` values. The legacy syntax of this clause is the
+compatibility input for the migration lens (MN 115 clause 7).
+
 [[process-subject]]
 === The process as a recursive subject
 

@@ -1,6 +1,25 @@
 [[platform-modules]]
 == Platform modules
 
+In the canonical LML profile (MN 115), each platform-module construct is a
+`primmel::` profile class in `urn:primmel:vocab:`: `primmel::PromiseSet`,
+`primmel::IdentitySlot`, `primmel::ApplicationDeclaration`,
+`primmel::CommonTestCondition`, `primmel::TestReportSkeleton`,
+`primmel::TestReportChecklist`, `primmel::CertificateTemplate`,
+`primmel::Aspect`, `primmel::EvaluationProfile`,
+`primmel::EvaluationDimensions`, `primmel::SampleSelectionRule`,
+`primmel::LabSelectionCriterion`, `primmel::SpecimenGovernanceRule`,
+`primmel::CalculationContext`, `primmel::PartAnnex`, `primmel::FormulaNote`,
+`primmel::FrameworkDocument`, `primmel::DocumentPrecedence`,
+`primmel::DocumentModule`, `primmel::DeclarationKind`,
+`primmel::DeclarationGate`, `primmel::GovernanceOrgan`,
+`primmel::ParticipantKind`, `primmel::SchemeDefinition`,
+`primmel::SchemeLifecycle`, `primmel::SchemeType`,
+`primmel::SchemeActivityKind`, `primmel::DecisionRule`,
+`primmel::VerificationPathway`, `primmel::InformativeAnnex`. The legacy
+syntax of this clause is the compatibility input for the migration lens
+(MN 115 clause 7).
+
 This clause specifies the platform-module constructs: the registers and
 contracts the SMART platform's methodology defines and that any
 programme on the platform may use. Each construct below was first

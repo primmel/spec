@@ -1,6 +1,15 @@
 [[references-and-relations]]
 == References and relations
 
+In the canonical LML profile (MN 115), the typed relation and provenance
+plane is carried by `primmel::Ref` profile instances (`predicate`, `target`,
+`role`, `note`, `span`) and by LML `ref:(path)` references for same-document
+LML instances; `primmel::Predicate`, `primmel::Correspondence`,
+`primmel::TrustRef`, and `primmel::DiscrepancyRecord` carry the relation
+vocabulary, correspondences, trust references, and discrepancy records. The
+legacy syntax of this clause is the compatibility input for the migration
+lens (MN 115 clause 7).
+
 === The problem this clause solves
 
 Every model element of a modelled standard traces to its source: the

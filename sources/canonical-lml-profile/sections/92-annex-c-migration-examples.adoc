@@ -1,0 +1,281 @@
+[[migration-examples-annex]]
+== Annex C (informative): Migration examples
+
+This annex shows the legacy surface and its canonical LML profile form for
+representative constructs. The normative mapping is clause
+<<construct-mapping,7>>; the examples are illustrative.
+
+=== A requirement with a structured limit
+
+Legacy:
+
+[source,prl]
+----
+requirement /req/metrology/indication {
+  name "Indication error across the range"
+  limit "low-range" {
+    args {
+      e  <- verdict:indication_error
+      mu <- symbol:served_load
+    }
+    when {
+      e <= 100
+    }
+    expression {
+      e <= mu
+    }
+  }
+  verification { method testing }
+}
+----
+
+Canonical LML profile:
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "/req/metrology/indication" primmel::Requirement {
+  label = "Indication error across the range"
+  limits = [
+    instance primmel::Limit {
+      id = "low-range"
+      args = [
+        instance primmel::ArgBinding {
+          name = "e"
+          source = "verdict:indication_error"
+          kind = "verdict"
+        }
+        instance primmel::ArgBinding {
+          name = "mu"
+          source = "symbol:served_load"
+          kind = "symbol"
+        }
+      ]
+      guard = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= 100"
+      }
+      assertion = instance primmel::Expression {
+        dialect = "ocl"
+        source = "e <= mu"
+      }
+    }
+  ]
+  verification = instance primmel::Verification { method = "testing" }
+}
+----
+
+=== A conformance test with a run and variables
+
+Legacy:
+
+[source,prl]
+----
+conformance_test /conf/indication-check {
+  name "The indication check"
+  type Testing
+  targets { /req/metrology/indication }
+  result_forms { indication-record }
+  run {
+    performed_by laboratory
+    store indication-runs
+    inputs { applied_load }
+  }
+  variables {
+    variable applied_load { type number unit "kg" source declared }
+    variable e { type number unit "kg" source measured }
+  }
+}
+----
+
+Canonical LML profile:
+
+[source,lml]
+----
+instance "/conf/indication-check" primmel::ConformanceTest {
+  label = "The indication check"
+  type = "Testing"
+  targets = [ "/req/metrology/indication" ]
+  result_forms = [ "indication-record" ]
+  run = instance primmel::Run {
+    performed_by = "laboratory"
+    store = "indication-runs"
+    inputs = [ "applied_load" ]
+  }
+  variables = [
+    instance primmel::Variable {
+      id = "applied_load"
+      type = "number"
+      unit = "kg"
+      source = "declared"
+    }
+    instance primmel::Variable {
+      id = "e"
+      type = "number"
+      unit = "kg"
+      source = "measured"
+    }
+  ]
+}
+----
+
+=== A class and a datum (LML-native)
+
+Legacy:
+
+[source,prl]
+----
+class AccuracyClass#data {
+  class_name: string { definition { The class } modality SHALL }
+}
+attribute_definition reference_load {
+  name "Reference load"
+  value_type number
+  unit "kg"
+  origin declared
+}
+----
+
+Canonical LML profile (LML `class` and `attribute`; `#data` marker and datum
+facets as profile companions):
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+namespace acme_records {
+  uri "urn:primmel:package:acme-records:"
+  prefix "acme-records"
+}
+
+models AcmeRecords {
+  class AccuracyClass {
+    attribute class_name, String {
+      definition "The class"
+    }
+  }
+
+  class ReferenceLoad {
+    attribute reference_load, Float {
+      definition "The reference mass the comparison applies."
+    }
+  }
+}
+
+instance "AccuracyClass" primmel::DataClass {
+  registerable = true
+}
+
+instance "ReferenceLoad.reference_load" primmel::Datum {
+  label = "Reference load"
+  type = "number"
+  unit = "kg"
+  origin = "declared"
+}
+----
+
+=== A form with fields and a check
+
+Legacy:
+
+[source,prl]
+----
+form indication-record {
+  name "The indication record"
+  conformance_process /conf/indication-check
+  field meter_id : string { description "The meter under test" required true }
+  field within_tolerance : boolean { required true measurement_method evaluated targets { /req/metrology/indication } }
+}
+----
+
+Canonical LML profile:
+
+[source,lml]
+----
+instance "indication-record" primmel::Form {
+  label = "The indication record"
+  conformance_process = "/conf/indication-check"
+  fields = [
+    instance primmel::Field {
+      id = "meter_id"
+      type = "string"
+      definition "The meter under test"
+      required = true
+    }
+    instance primmel::Field {
+      id = "within_tolerance"
+      type = "boolean"
+      required = true
+      measurement_method = "evaluated"
+      targets = [ "/req/metrology/indication" ]
+    }
+  ]
+}
+----
+
+=== A package manifest
+
+Legacy `package.primmel`:
+
+[source,prl]
+----
+package {
+  id acme-loadcells
+  title "Acme load cells"
+  version "2026.1"
+  language v3.4
+}
+----
+
+Canonical LML manifest (`package.primmel`):
+
+[source,lml]
+----
+lml "1.0"
+
+require "primmel/1.0"
+
+namespace primmel {
+  uri "urn:primmel:vocab:"
+  prefix "primmel"
+}
+
+instance "acme-loadcells" primmel::Package {
+  title = "Acme load cells"
+  version = "2026.1"
+  profile = "primmel/1.0"
+  language = "1.0"
+}
+----
+
+=== A foreign profile preserved in a Primmel document
+
+A Primmel document may carry a foreign (Selagraph) profile instance. The
+Primmel processor preserves it losslessly and does not execute its semantics:
+
+[source,lml]
+----
+instance "rice" selm::Profile {
+  role = "document-profile"
+  content = { "requires": [ "title", "statement" ] }
+}
+----
+
+A request to evaluate the `selm::Profile` instance by a Primmel evaluator is
+refused with `PRFL-009`; the instance remains intact and round-trips
+unchanged.

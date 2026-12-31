@@ -10,6 +10,13 @@ the patterns used in real-world MMEL/Primmel models for standards like ISO
 14971, ISO 13485, BS 20400, MDSAP, and others — but with invented content
 suitable for public distribution.
 
+NOTE: The `.mmel` files in this directory are the legacy MMEL 0.1 generation
+retained as historical records for the v2 bridge; their syntax is read only
+through the compatibility reader during the owner-approved migration window
+(MN 115 clause 12). The canonical LML profile teaching packages are the
+`v3-*` directories below (`*.lml` documents and canonical LML
+`primmel::Package` manifests), validated by `scripts/check-v3-examples.mjs`.
+
 == Reading order
 
 [cols="1,4,3", options="header"]
@@ -25,7 +32,9 @@ suitable for public distribution.
 
 == How to read a `.mmel` file
 
-A `.mmel` file is plain text. Open it in any editor. Every model starts with:
+A `.mmel` file is plain text in the legacy MMEL 0.1 surface. The current
+canonical LML profile documents are `.lml` files (see "The v3 generation"
+below). A `.mmel` file starts with:
 
 ----
 root <RootName>
@@ -206,19 +215,40 @@ The most relevant sections for these examples:
 == The v3 generation (`v3-*`)
 
 The `v3-*` directories are the current language's teaching packages —
-fictional, checked CLEAN by the kernel on every CI run
-(`scripts/check-v3-examples.mjs` composes them with a locator):
+fictional, checked CLEAN on every CI run (`scripts/check-v3-examples.mjs`
+validates the canonical LML profile conformantly and composes them with a
+locator). They are **canonical LML profile packages** (MN 115):
+
+* every content file is a canonical LML profile document (`.lml`) carrying
+  `lml "1.0"`, `require "primmel/1.0"`, and the reserved `primmel` namespace
+  (`urn:primmel:vocab:`, prefix `primmel`);
+* every `package.primmel` manifest is a canonical LML document declaring one
+  `primmel::Package` instance;
+* Primmel-native data-model constructs are LML core constructs (`class`,
+  `attribute`, `enum`, `data_type`, `mapping`, `namespace`, `instance`,
+  `view`); Primmel-greater constructs are `primmel::` profile instances
+  (`primmel::Requirement`, `primmel::Symbol`, `primmel::Verdict`,
+  `primmel::ConformanceTest`, `primmel::Form`, `primmel::StateMachine`,
+  `primmel::Subject`, `primmel::UncertaintyBudget`, and the rest of MN 115
+  clause 7);
+* expressions, limits, checks, calculations, and quantities are structured
+  profile data (`primmel::Expression`, `primmel::Limit`, `primmel::Check`,
+  `primmel::QuantitySpec`) — Primmel remains their semantic evaluator.
 
 * `v3-acme-base` + `v3-acme-composite` — the composition: a uses edge,
   the provides/requires pairing, and the three-part scoped reference
   (`acme-base:symbol:tolerance`) binding across it;
-* `v3-acme-loadcells` — the args-bound named limits with `when`
-  guards, the inline block carriers, the collection navigation;
+* `v3-acme-loadcells` — the args-bound named limits with `when` guards, the
+  structured expression values, the collection navigation;
 * `v3-acme-thermal` — the uncertainty budget (the Type A series and the
   Type B certificate component over the coverage k) and the operational
   state machine;
-* `v3-acme-records` — the forms plane: fields with their bind channels,
-  the pass/fail judgment, and the result record the test names.
+* `v3-acme-records` — the forms plane: LML class/attribute declarations,
+  fields with their bind channels, the pass/fail judgment, and the result
+  record the test names.
 
 The `.mmel` artifacts above teach the MMEL 0.1 generation and remain
-for the v2 bridge; the `v3-*` packages are the language of record.
+for the v2 bridge; the `v3-*` packages are the canonical LML profile
+language of record. The legacy `.prl` spelling is read through the
+compatibility reader during the owner-approved migration window (MN 115
+clause 12).
